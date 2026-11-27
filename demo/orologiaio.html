@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tempra · orologiaio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Manrope:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f0d;--bg2:#111714;--fg:#efe8da;--mute:#9aa197;--brass:#c9a25e;--line:rgba(239,232,218,.14);
+  --gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));
+  --disp:"Bodoni Moda",Didot,Georgia,serif;--body:"Manrope",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(ellipse at 70% 20%,#17221d 0%,var(--bg) 60%) fixed,var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:clip}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase}
+.kick{font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin:0 0 1.2rem}
+h1,h2,h3{font-family:var(--disp);font-weight:400;letter-spacing:-.01em;line-height:1.02;margin:0}
+h1 em,h2 em{font-style:italic;color:var(--brass)}
+.btn{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;padding:1rem 1.5rem;border:1px solid rgba(239,232,218,.4);color:var(--fg);background:transparent;cursor:pointer;transition:all .3s}
+.btn:hover,.btn:focus-visible{background:var(--fg);color:var(--bg)}
+.btn.main{background:var(--brass);border-color:var(--brass);color:#16120a}
+.btn.main:hover{background:var(--fg);border-color:var(--fg)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:18px var(--gr) 18px var(--gl)}
+.top .logo{font-family:var(--disp);font-size:1.5rem;letter-spacing:.14em;text-decoration:none}
+.top nav{display:flex;gap:1.6rem}
+.top nav a{font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;opacity:.8}
+.top nav a:hover{opacity:1;color:var(--brass)}
+@media(max-width:700px){.top nav .hs{display:none}}
+main{position:relative;z-index:1}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}
+
+/* apertura */
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:90px;padding-bottom:60px}
+.hero .txt{max-width:36rem}
+.hero h1{font-size:clamp(3rem,7.2vw,7.4rem)}
+.hero p.lead{color:#d8d1c3;max-width:28rem;margin:1.6rem 0 2rem;font-size:1.05rem}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:.8rem}
+.clock{margin-top:2.6rem;display:flex;gap:1rem;align-items:baseline;color:var(--mute)}
+.clock b{font-family:var(--disp);font-size:1.9rem;font-weight:400;color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+@media(max-width:899px){.hero{justify-content:flex-end;padding-top:56vh}.hero .txt,.pers .box,.inside .cap{text-shadow:0 2px 18px rgba(0,0,0,.8)}.hero h1{font-size:clamp(2.6rem,11vw,3.6rem)}.clock{margin-top:1.6rem}}
+
+/* dentro l'orologio */
+.inside{height:420vh;position:relative}
+.inside .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.inside .cap{position:absolute;left:var(--gl);bottom:12vh;max-width:24rem}
+.inside .cap h2{font-size:clamp(2.2rem,4.4vw,4.6rem)}
+.steps{position:relative;margin-top:1.4rem;min-height:7.5em}
+.steps p{position:absolute;inset:0 auto auto 0;margin:0;color:#d8d1c3;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .6s}
+.steps p.on{opacity:1;transform:none}
+.steps p b{display:block;font-family:var(--mono);font-weight:500;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-bottom:.4rem}
+.meter{position:absolute;right:var(--gr);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.6rem;align-items:flex-end}
+.meter span{width:28px;height:1px;background:rgba(239,232,218,.3);transition:width .4s,background .4s}
+.meter span.on{width:56px;background:var(--brass)}
+.lbls{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;display:flex;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg);opacity:0;transition:opacity .4s;white-space:nowrap;will-change:transform}
+.lbl::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brass);box-shadow:0 0 0 4px rgba(201,162,94,.2)}
+.lbl::after{content:"";order:-1}
+.lbl i{display:block;width:38px;height:1px;background:rgba(239,232,218,.5);order:0}
+@media(max-width:899px){.inside .cap{bottom:6vh;right:var(--gr)}.inside .cap h2{font-size:2rem}.steps{min-height:8.5em;font-size:.95rem}.meter{display:none}.lbls{display:none}}
+.lbl i{display:none}
+
+/* personalizza */
+.pers{min-height:100vh;display:flex;align-items:center;justify-content:flex-end;padding-top:80px;padding-bottom:80px}
+.pers .box{max-width:26rem}
+.pers h2{font-size:clamp(2.4rem,5vw,5rem)}
+.pers .lab{margin:2rem 0 .8rem;color:var(--mute)}
+.sw{display:flex;flex-wrap:wrap;gap:.7rem}
+.sw button{cursor:pointer;width:46px;height:46px;border-radius:50%;border:1px solid rgba(239,232,218,.35);padding:0;position:relative;transition:transform .3s}
+.sw button:hover{transform:scale(1.08)}
+.sw button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--brass)}
+.pers .name{margin-top:1.4rem;font-family:var(--disp);font-style:italic;font-size:1.5rem;color:var(--brass)}
+@media(max-width:899px){.pers{align-items:flex-end;padding-top:56vh}}
+
+/* sezioni piene */
+.solid{background:var(--bg2);border-top:1px solid var(--line);position:relative}
+.serv{padding-top:clamp(4rem,9vw,8rem);padding-bottom:clamp(4rem,9vw,8rem)}
+.serv h2{font-size:clamp(2.4rem,5.4vw,5.4rem);max-width:16ch;margin-bottom:3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.card{background:var(--bg2);padding:1.8rem 1.5rem;display:flex;flex-direction:column;gap:1rem;transition:background .4s}
+.card:hover{background:#18201b}
+.card svg{width:44px;height:44px;stroke:var(--brass);fill:none;stroke-width:1.2}
+.card h3{font-size:1.6rem}
+.card p{margin:0;color:var(--mute);font-size:.95rem}
+.card .pr{margin-top:auto;font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+.flow{padding-top:clamp(4rem,8vw,7rem);padding-bottom:clamp(4rem,8vw,7rem)}
+.flow ol{list-style:none;margin:0;padding:0;display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));counter-reset:f}
+.flow li{border-top:1px solid var(--line);padding-top:1.2rem;counter-increment:f}
+.flow li::before{content:counter(f,upper-roman);display:block;font-family:var(--disp);font-style:italic;font-size:3rem;color:var(--brass);line-height:1;margin-bottom:.8rem}
+.flow h3{font-size:1.35rem;margin-bottom:.4rem}
+.flow p{margin:0;color:var(--mute);font-size:.95rem}
+.book{padding-top:clamp(4rem,9vw,8rem);padding-bottom:clamp(4rem,9vw,8rem);display:grid;gap:3rem 5vw}
+@media(min-width:900px){.book{grid-template-columns:1fr 1fr}}
+.book h2{font-size:clamp(2.4rem,5vw,5rem)}
+.book .info{color:var(--mute);margin-top:1.6rem}
+.book .info b{color:var(--fg);font-weight:500}
+form{display:grid;gap:1.2rem}
+label{display:grid;gap:.4rem;font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+input,select,textarea{font:inherit;font-family:var(--body);font-size:1rem;letter-spacing:0;text-transform:none;color:var(--fg);background:transparent;border:0;border-bottom:1px solid rgba(239,232,218,.35);padding:.6rem 0;border-radius:0}
+select option{background:var(--bg2)}
+input:focus,select:focus,textarea:focus{outline:none;border-bottom-color:var(--brass)}
+.out{border:1px solid var(--brass);padding:1.2rem;display:none;font-size:.95rem;white-space:pre-line}
+.out.on{display:block;animation:fi .5s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+.out small{display:block;margin-top:.8rem;color:var(--brass);font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
+footer{position:relative;z-index:1;background:var(--bg);border-top:1px solid var(--line);padding:1.6rem var(--gr) max(2rem,env(safe-area-inset-bottom,0px)) var(--gl);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem;color:var(--mute);font-family:var(--mono);font-size:.62rem;letter-spacing:.1em}
+.fallback{display:none;position:fixed;right:6vw;top:50%;transform:translateY(-50%);width:min(40vw,420px);z-index:0;opacity:.9}
+.nogl .fallback{display:block}
+@media(max-width:899px){.fallback{right:50%;top:22vh;transform:translate(50%,0);width:60vw}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<svg class="fallback" viewBox="0 0 200 240" aria-hidden="true"><rect x="70" y="0" width="60" height="50" fill="#3a2a1c"/><rect x="70" y="190" width="60" height="50" fill="#3a2a1c"/><circle cx="100" cy="120" r="78" fill="#cfd3d6"/><circle cx="100" cy="120" r="66" fill="#efe6d2"/><g stroke="#8a6a35" stroke-width="3"><line x1="100" y1="60" x2="100" y2="70"/><line x1="100" y1="170" x2="100" y2="180"/><line x1="40" y1="120" x2="50" y2="120"/><line x1="150" y1="120" x2="160" y2="120"/></g><line x1="100" y1="120" x2="100" y2="80" stroke="#222" stroke-width="4"/><line x1="100" y1="120" x2="130" y2="132" stroke="#222" stroke-width="3"/><circle cx="100" cy="120" r="4" fill="#222"/></svg>
+
+<header class="top">
+  <a class="logo" href="#top">TEMPRA</a>
+  <nav aria-label="Sezioni"><a class="hs" href="#dentro">Dentro</a><a class="hs" href="#servizi">Servizi</a><a href="#prenota">Prenota</a></nav>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="txt">
+      <p class="kick">Orologiaio dal 1962 · attività di prova</p>
+      <h1>Il tempo, <em>rimesso in moto.</em></h1>
+      <p class="lead">Revisioni, restauri e orologi d'epoca. Ogni pezzo smontato, pulito e rimontato a mano, in bottega.</p>
+      <div class="ctas"><a class="btn main" href="#prenota">Prenota una revisione</a><a class="btn" href="#dentro">Guarda dentro</a></div>
+      <div class="clock"><span class="mono">Ora in bottega</span><b id="clk">--:--:--</b></div>
+    </div>
+  </section>
+
+  <section class="inside" id="dentro" aria-label="Dentro l'orologio">
+    <div class="pin">
+      <div class="lbls" id="lbls" aria-hidden="true">
+        <span class="lbl" data-p="crystal"><i></i>Vetro zaffiro</span>
+        <span class="lbl" data-p="dial"><i></i>Quadrante</span>
+        <span class="lbl" data-p="gears"><i></i>Ruotismo</span>
+        <span class="lbl" data-p="balance"><i></i>Bilanciere</span>
+        <span class="lbl" data-p="back"><i></i>Fondello</span>
+      </div>
+      <div class="cap">
+        <p class="kick">Dentro un orologio</p>
+        <h2>Cento pezzi. <em>Tutti al loro posto.</em></h2>
+        <div class="steps" id="steps">
+          <p class="on"><b>01 · Si apre</b>Vetro e lunetta vengono via per primi. Ogni pezzo va in una vaschetta numerata.</p>
+          <p><b>02 · Si smonta</b>Lancette e quadrante si tolgono con attrezzi in ottone, per non segnarli.</p>
+          <p><b>03 · Il cuore</b>Ruote e bilanciere vanno nel bagno a ultrasuoni, poi si lubrificano punto per punto.</p>
+          <p><b>04 · Si rimonta</b>Tutto torna al suo posto. Poi l'orologio gira sette giorni sul banco di prova.</p>
+        </div>
+      </div>
+      <div class="meter" id="meter" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
+    </div>
+  </section>
+
+  <section class="pers wrap" id="scegli" aria-labelledby="ps-t">
+    <div class="box">
+      <p class="kick">Su ordinazione</p>
+      <h2 id="ps-t">Componi <em>il tuo.</em></h2>
+      <p class="lab mono">Quadrante</p>
+      <div class="sw" id="swd" role="group" aria-label="Colore del quadrante">
+        <button type="button" aria-pressed="true" data-v="avorio" aria-label="Avorio" style="background:#efe6d2"></button>
+        <button type="button" aria-pressed="false" data-v="verde" aria-label="Verde bosco" style="background:#1f3b2f"></button>
+        <button type="button" aria-pressed="false" data-v="blu" aria-label="Blu notte" style="background:#16233f"></button>
+        <button type="button" aria-pressed="false" data-v="salmone" aria-label="Salmone" style="background:#e3a58b"></button>
+      </div>
+      <p class="lab mono">Cassa</p>
+      <div class="sw" id="swc" role="group" aria-label="Metallo della cassa">
+        <button type="button" aria-pressed="true" data-v="acciaio" aria-label="Acciaio" style="background:linear-gradient(135deg,#f2f4f5,#9ea4a8)"></button>
+        <button type="button" aria-pressed="false" data-v="oro" aria-label="Oro" style="background:linear-gradient(135deg,#f3d995,#a37a35)"></button>
+        <button type="button" aria-pressed="false" data-v="brunito" aria-label="Acciaio brunito" style="background:linear-gradient(135deg,#5a5d60,#1c1d1f)"></button>
+      </div>
+      <p class="name" id="pname">Avorio · acciaio</p>
+    </div>
+  </section>
+
+  <section class="solid" id="servizi">
+    <div class="serv wrap">
+      <p class="kick">In bottega</p>
+      <h2>Quello che facciamo, <em>con calma.</em></h2>
+      <div class="grid">
+        <div class="card"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 12v12l8 5"/></svg><h3>Revisione completa</h3><p>Smontaggio, pulizia a ultrasuoni, lubrificazione e regolazione. Da sette a dieci giorni.</p><span class="pr">Su preventivo</span></div>
+        <div class="card"><svg viewBox="0 0 48 48"><path d="M10 34l14-22 14 22z"/><path d="M18 28h12"/></svg><h3>Restauro d'epoca</h3><p>Pezzi originali quando si trovano, rifatti a mano quando non ci sono più.</p><span class="pr">Su preventivo</span></div>
+        <div class="card"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="10"/><path d="M8 24h4M36 24h4"/></svg><h3>Vetro e guarnizioni</h3><p>Vetro nuovo e guarnizioni cambiate. L'impermeabilità la proviamo davanti a te.</p><span class="pr">Su preventivo</span></div>
+        <div class="card"><svg viewBox="0 0 48 48"><path d="M12 10h24v28H12z"/><path d="M18 18h12M18 24h12M18 30h7"/></svg><h3>Valutazione</h3><p>Ci porti l'orologio, lo apriamo insieme e ti diciamo cosa serve davvero.</p><span class="pr">Gratis</span></div>
+      </div>
+    </div>
+    <div class="flow wrap">
+      <p class="kick">Come funziona</p>
+      <ol>
+        <li><h3>Lo porti in bottega</h3><p>Senza appuntamento, dal martedì al sabato.</p></li>
+        <li><h3>Preventivo in un giorno</h3><p>Scritto, con il dettaglio dei pezzi da cambiare.</p></li>
+        <li><h3>Lavoro e banco di prova</h3><p>Una settimana di prova prima della consegna.</p></li>
+        <li><h3>Un anno di garanzia</h3><p>Sul lavoro fatto, scritta sulla ricevuta.</p></li>
+      </ol>
+    </div>
+    <div class="book wrap" id="prenota">
+      <div>
+        <p class="kick">Prenota</p>
+        <h2>Raccontaci il tuo <em>orologio.</em></h2>
+        <p class="info"><b>Via dei Mercanti 7</b> · centro storico<br>Martedì–sabato 9:30–12:30 e 15:30–19:00</p>
+      </div>
+      <form id="f">
+        <label>Nome<input name="n" autocomplete="off" required></label>
+        <label>Marca e modello<input name="m" autocomplete="off" placeholder="Es. un vecchio cronografo del nonno"></label>
+        <label>Cosa non va<select name="c"><option>Va avanti o indietro</option><option>Si è fermato</option><option>Vetro rotto o graffiato</option><option>Revisione periodica</option><option>Restauro completo</option></select></label>
+        <button class="btn main" type="submit">Prepara la richiesta</button>
+        <div class="out" id="out" role="status"></div>
+      </form>
+    </div>
+  </section>
+</main>
+<footer><span>Sito di esempio realizzato da Mila Studio. Tempra è un'attività di prova.</span><span>Orologio 3D disegnato in codice</span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function $(s){return document.querySelector(s)}
+function clamp(x,a,b){return x<a?a:x>b?b:x}
+function sm(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+function lerp(a,b,t){return a+(b-a)*t}
+
+/* orologio a parole */
+function pad(n){return n<10?"0"+n:n}
+function tick(){var d=new Date();$("#clk").textContent=pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());}
+tick();setInterval(tick,1000);
+
+/* modulo: solo anteprima */
+$("#f").addEventListener("submit",function(e){e.preventDefault();var f=e.target,o=$("#out");
+  o.innerHTML="";o.appendChild(document.createTextNode("Buongiorno, sono "+(f.n.value||"…")+".\nHo un "+(f.m.value||"orologio")+".\nProblema: "+f.c.value.toLowerCase()+".\nQuando posso passare in bottega?"));
+  var s=document.createElement("small");s.textContent="Esempio: in un sito vero questa richiesta arriverebbe alla bottega";o.appendChild(s);o.classList.add("on");});
+
+if(!window.THREE){document.documentElement.classList.add("nogl");return;}
+var cv=$("#gl"), R;
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){document.documentElement.classList.add("nogl");return;}
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
+var scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,100); cam.position.set(0,0,8);
+
+/* ambiente per i riflessi del metallo: fondo scuro con "softbox" chiari */
+(function(){
+  var c=document.createElement("canvas");c.width=1024;c.height=512;var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,"#2b3430");g.addColorStop(.5,"#0d1210");g.addColorStop(1,"#050706");x.fillStyle=g;x.fillRect(0,0,1024,512);
+  function box(X,Y,W,H,a,col){var gg=x.createRadialGradient(X+W/2,Y+H/2,0,X+W/2,Y+H/2,Math.max(W,H)*.7);gg.addColorStop(0,"rgba("+col+","+a+")");gg.addColorStop(1,"rgba("+col+",0)");x.fillStyle=gg;x.fillRect(X-W*.3,Y-H*.3,W*1.6,H*1.6);x.fillStyle="rgba("+col+","+a+")";x.fillRect(X,Y,W,H);}
+  box(120,80,220,120,.95,"255,250,240");box(620,60,300,90,.85,"255,236,205");box(450,300,160,60,.5,"200,220,255");box(860,260,90,160,.6,"255,255,255");
+  var t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;
+  var pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromEquirectangular(t).texture;t.dispose();pm.dispose();
+})();
+var key=new THREE.DirectionalLight(0xfff1dc,1.4);key.position.set(3,4,6);scene.add(key);
+var rim=new THREE.PointLight(0xc9a25e,1.2,20);rim.position.set(-4,-1,2);scene.add(rim);
+scene.add(new THREE.AmbientLight(0xffffff,.15));
+
+/* materiali */
+var M={
+  steel:new THREE.MeshStandardMaterial({color:0xdfe3e6,metalness:1,roughness:.22}),
+  brass:new THREE.MeshStandardMaterial({color:0xd7ad62,metalness:1,roughness:.3}),
+  rhod:new THREE.MeshStandardMaterial({color:0xc9ccd0,metalness:1,roughness:.38}),
+  ruby:new THREE.MeshStandardMaterial({color:0xb3122a,metalness:.2,roughness:.15,emissive:0x2a0006}),
+  hand:new THREE.MeshStandardMaterial({color:0x1d1d1f,metalness:.9,roughness:.25}),
+  glass:new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0,transparent:true,opacity:.14,clearcoat:1,clearcoatRoughness:0}),
+  leather:new THREE.MeshStandardMaterial({color:0x1a0f08,metalness:0,roughness:.55,envMapIntensity:.6})
+};
+var CASES={acciaio:[0xdfe3e6,.22],oro:[0xe2bb6c,.25],brunito:[0x3c3f43,.35]};
+var DIALS={avorio:["#efe6d2","#2a2216","#8a6a35"],verde:["#1f3b2f","#efe6d2","#c9a25e"],blu:["#16233f","#eef0f4","#c9a25e"],salmone:["#e3a58b","#2a1d17","#5b3b2a"]};
+
+/* quadrante disegnato su canvas */
+var dialC=document.createElement("canvas");dialC.width=dialC.height=1024;
+var dialT=new THREE.CanvasTexture(dialC);dialT.encoding=THREE.sRGBEncoding;dialT.anisotropy=4;
+function paintDial(name){
+  var d=DIALS[name],x=dialC.getContext("2d"),c=512;
+  x.clearRect(0,0,1024,1024);
+  var g=x.createRadialGradient(c,c,0,c,c,c);g.addColorStop(0,d[0]);g.addColorStop(1,shade(d[0],-.18));x.fillStyle=g;x.beginPath();x.arc(c,c,c,0,7);x.fill();
+  /* raggiatura soleil */
+  x.save();x.translate(c,c);for(var i=0;i<360;i++){x.rotate(Math.PI/180);x.strokeStyle=i%2?"rgba(255,255,255,.035)":"rgba(0,0,0,.03)";x.beginPath();x.moveTo(0,0);x.lineTo(0,-c);x.stroke();}x.restore();
+  /* minuteria */
+  x.save();x.translate(c,c);
+  for(i=0;i<60;i++){x.save();x.rotate(i*Math.PI/30);x.fillStyle=d[1];x.globalAlpha=.75;x.fillRect(-2,-470,4,i%5?18:0);x.restore();}
+  for(i=0;i<12;i++){x.save();x.rotate(i*Math.PI/6);x.globalAlpha=1;x.fillStyle=d[2];var w=i%3?16:24;x.fillRect(-w/2,-440,w,i%3?70:96);x.fillStyle="rgba(255,255,255,.35)";x.fillRect(-w/2,-440,w/3,i%3?70:96);x.restore();}
+  x.restore();
+  x.fillStyle=d[1];x.textAlign="center";
+  x.font="500 64px 'Bodoni Moda', Didot, Georgia, serif";x.fillText("TEMPRA",c,330);
+  x.font="400 26px 'DM Mono', monospace";x.globalAlpha=.7;x.fillText("AUTOMATICO",c,700);x.fillText("· 1962 ·",c,740);x.globalAlpha=1;
+  dialT.needsUpdate=true;
+}
+function shade(hex,p){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;function f(v){return Math.round(clamp(v+(p<0?v*p:(255-v)*p),0,255));}return "rgb("+f(r)+","+f(g)+","+f(b)+")";}
+paintDial("avorio");
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){paintDial(curDial);});
+var curDial="avorio",curCase="acciaio";
+
+/* costruzione: l'asse dell'orologio è z, il quadrante guarda la camera */
+var W=new THREE.Group(); scene.add(W);
+var parts={};
+function grp(n){var g=new THREE.Group();g.userData.base=0;parts[n]=g;W.add(g);return g;}
+function lathe(pts,mat,seg){var g=new THREE.LatheGeometry(pts.map(function(p){return new THREE.Vector2(p[0],p[1]);}),seg||96);var m=new THREE.Mesh(g,mat);m.rotation.x=Math.PI/2;return m;}
+
+/* cassa (anello) con anse e corona */
+var gCase=grp("case");
+gCase.add(lathe([[.93,-.17],[1.03,-.16],[1.1,-.08],[1.12,0],[1.1,.08],[1.04,.15],[.93,.16],[.93,-.17]],M.steel));
+[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(s){var b=new THREE.Mesh(new THREE.BoxGeometry(.15,.42,.16,1,1,1),M.steel);b.position.set(s[0]*.5,s[1]*1.06,-.04);b.rotation.z=s[0]*s[1]*-.12;gCase.add(b);});
+var crown=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.16,28),M.steel);crown.rotation.z=Math.PI/2;crown.position.set(1.2,0,0);gCase.add(crown);
+var stem=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.1,12),M.steel);stem.rotation.z=Math.PI/2;stem.position.set(1.1,0,0);gCase.add(stem);
+/* cinturino */
+(function(){var sh=new THREE.Shape();sh.moveTo(-.42,0);sh.lineTo(.42,0);sh.lineTo(.36,1.05);sh.quadraticCurveTo(0,1.2,-.36,1.05);sh.closePath();
+  var geo=new THREE.ExtrudeGeometry(sh,{depth:.09,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2});
+  [1,-1].forEach(function(s){var st=new THREE.Mesh(geo,M.leather);st.position.set(0,s*1.2,-.1);if(s<0)st.rotation.z=Math.PI;st.rotation.x=s*-.32;gCase.add(st);});})();
+
+/* fondello */
+var gBack=grp("back"); gBack.userData.base=-.19;
+gBack.add(lathe([[0,-.03],[.96,-.03],[.99,0],[.96,.03],[0,.03]],M.steel));
+var win=new THREE.Mesh(new THREE.CircleGeometry(.6,48),M.glass);win.position.z=.035;gBack.add(win);
+
+/* platina */
+var gPlate=grp("plate"); gPlate.userData.base=-.1;
+gPlate.add(lathe([[0,-.03],[.9,-.03],[.92,0],[.9,.03],[0,.03]],M.rhod));
+
+/* ruote dentate */
+function gearGeo(r,teeth,hole,spokes){
+  var s=new THREE.Shape(),n=teeth*4;
+  for(var i=0;i<=n;i++){var a=i/n*Math.PI*2,k=i%4,rr=(k===1||k===2)?r:r*.9;var px=Math.cos(a)*rr,py=Math.sin(a)*rr;if(i===0)s.moveTo(px,py);else s.lineTo(px,py);}
+  if(spokes){for(var j=0;j<spokes;j++){var h=new THREE.Path(),a0=j/spokes*Math.PI*2+.15,a1=(j+1)/spokes*Math.PI*2-.15,ri=r*.3,ro=r*.72;h.absarc(0,0,ro,a0,a1,false);h.lineTo(Math.cos(a1)*ri,Math.sin(a1)*ri);h.absarc(0,0,ri,a1,a0,true);h.lineTo(Math.cos(a0)*ro,Math.sin(a0)*ro);s.holes.push(h);}}
+  var c=new THREE.Path();c.absarc(0,0,hole,0,Math.PI*2,true);s.holes.push(c);
+  return new THREE.ExtrudeGeometry(s,{depth:.035,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:1,curveSegments:24});
+}
+var gGears=grp("gears"); gGears.userData.base=-.05;
+var gearList=[];
+[[0,0,.42,60,4,1],[.48,.38,.26,40,4,-1.6],[-.5,.32,.3,48,4,-1.4],[.05,-.5,.2,30,3,2.1],[-.45,-.42,.16,24,3,-2.6]].forEach(function(q,i){
+  var m=new THREE.Mesh(gearGeo(q[2],q[3],.03,q[4]),M.brass);m.position.set(q[0],q[1],i%2?.04:0);m.userData.sp=q[5];gGears.add(m);gearList.push(m);
+  var j=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.05,16),M.ruby);j.rotation.x=Math.PI/2;j.position.set(q[0],q[1],(i%2?.04:0)+.03);gGears.add(j);
+});
+/* ponti */
+var bridge=new THREE.Mesh(new THREE.BoxGeometry(1.3,.16,.03),M.rhod);bridge.position.set(-.05,.12,.07);bridge.rotation.z=.35;gGears.add(bridge);
+/* bilanciere */
+var gBal=grp("balance"); gBal.userData.base=-.02;
+var bal=new THREE.Group();bal.position.set(.45,-.4,0);gBal.add(bal);
+bal.add(new THREE.Mesh(new THREE.TorusGeometry(.22,.025,10,48),M.brass));
+for(var i=0;i<3;i++){var sp=new THREE.Mesh(new THREE.BoxGeometry(.44,.025,.02),M.brass);sp.rotation.z=i*Math.PI/3;bal.add(sp);}
+var hair=new THREE.Mesh(new THREE.TorusGeometry(.1,.006,6,40),M.steel);hair.position.z=.03;bal.add(hair);
+var cock=new THREE.Mesh(new THREE.BoxGeometry(.55,.12,.03),M.rhod);cock.position.set(.62,-.55,.04);cock.rotation.z=-.7;gBal.add(cock);
+
+/* quadrante */
+var gDial=grp("dial"); gDial.userData.base=.06;
+var dialM=new THREE.MeshStandardMaterial({map:dialT,metalness:.15,roughness:.45});
+var dial=new THREE.Mesh(new THREE.CircleGeometry(.92,96),dialM);gDial.add(dial);
+var dialEdge=lathe([[.92,-.01],[.93,-.01],[.93,.01],[.92,.01]],M.rhod);gDial.add(dialEdge);
+
+/* lancette */
+var gHands=grp("hands"); gHands.userData.base=.09;
+function handGeo(len,w,tail){var s=new THREE.Shape();s.moveTo(-w/2,-tail);s.lineTo(w/2,-tail);s.lineTo(w*.35,len*.92);s.lineTo(0,len);s.lineTo(-w*.35,len*.92);s.closePath();return new THREE.ExtrudeGeometry(s,{depth:.012,bevelEnabled:false});}
+var hH=new THREE.Mesh(handGeo(.5,.07,.08),M.hand), hM=new THREE.Mesh(handGeo(.78,.05,.1),M.hand), hS=new THREE.Mesh(handGeo(.84,.014,.18),M.brass);
+hM.position.z=.016;hS.position.z=.032;gHands.add(hH,hM,hS);
+var pin=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.06,20),M.brass);pin.rotation.x=Math.PI/2;pin.position.z=.03;gHands.add(pin);
+
+/* lunetta e vetro */
+var gBezel=grp("bezel"); gBezel.userData.base=.16;
+gBezel.add(lathe([[.9,-.03],[1.06,-.03],[1.08,0],[1.02,.05],[.92,.05],[.9,.03]],M.steel));
+var gCrystal=grp("crystal"); gCrystal.userData.base=.22;
+gCrystal.add(lathe([[0,.02],[.6,.018],[.88,.008],[.92,-.02],[0,-.02]],M.glass,64));
+
+var EXP={case:0,back:-1.5,plate:-1.0,gears:-.62,balance:-.36,dial:.55,hands:.95,bezel:1.3,crystal:1.62};
+var caseMats=[];gCase.traverse(function(o){if(o.isMesh&&o.material===M.steel)caseMats.push(o);});
+function setCase(name){var c=CASES[name];M.steel.color.setHex(c[0]);M.steel.roughness=c[1];}
+
+/* stato guidato dallo scorrimento */
+var vw=1,vh=1,mobile=false,need=true;
+function resize(){vw=window.innerWidth;vh=window.innerHeight;mobile=vw<900;R.setSize(vw,vh,false);cam.aspect=vw/vh;cam.updateProjectionMatrix();need=true;}
+addEventListener("resize",resize);resize();
+var mx=0,my=0,sx=0,sy=0;
+addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;mx=e.clientX/vw-.5;my=e.clientY/vh-.5;need=true;},{passive:true});
+var inside=$("#dentro"), pers=$("#scegli"), serv=$("#servizi"), steps=[].slice.call(document.querySelectorAll("#steps p")), meter=[].slice.call(document.querySelectorAll("#meter span")), lbls=[].slice.call(document.querySelectorAll(".lbl"));
+var S={x:0,y:0,s:1,ry:0,rx:0,e:0,show:1,prog:0};
+function targets(){
+  var y=window.scrollY, it=inside.offsetTop, ih=inside.offsetHeight, pt=pers.offsetTop, st=serv.offsetTop;
+  var a=sm(it-vh,it,y);                       /* apertura -> dentro */
+  var prog=clamp((y-it)/(ih-vh),0,1);         /* avanzamento dentro */
+  var b=sm(pt-vh,pt-vh*.1,y);                 /* dentro -> componi */
+  var e=sm(.05,.38,prog)*(1-sm(.84,.98,prog));
+  var heroX=mobile?0:1.75, heroY=mobile?1.05:0, heroS=mobile?.52:1.05;
+  var inX=mobile?0:.55, inY=mobile?.75:.15, inS=mobile?.46:.82;
+  var pX=mobile?0:-1.7, pY=mobile?1.05:0, pS=mobile?.52:1.08;
+  return {
+    x:lerp(lerp(heroX,inX,a),pX,b), y:lerp(lerp(heroY,inY,a),pY,b), s:lerp(lerp(heroS,inS,a),pS,b),
+    ry:lerp(lerp(-.32,(mobile?-.55:-.95)+prog*.45,a),.32,b), rx:lerp(lerp(.08,.42,a),.1,b),
+    e:e*(mobile?.75:1), show:1-sm(st-vh*.9,st-vh*.2,y), prog:prog
+  };
+}
+var lastStep=-1, LUP={crystal:1,gears:1,back:1,dial:0,balance:0};
+var V=new THREE.Vector3();
+function frame(now){
+  var T=targets(), k=reduce?1:.08;
+  for(var key in T){S[key]+=(T[key]-S[key])*k;}
+  sx+=(mx-sx)*.06; sy+=(my-sy)*.06;
+  W.position.set(S.x,S.y,0); W.scale.setScalar(S.s);
+  var idle=reduce?0:Math.sin(now/2600)*.05;
+  W.rotation.set(S.rx+sy*.25,S.ry+sx*.4+idle,0);
+  for(var n in parts){var p=parts[n];p.position.z=p.userData.base+(EXP[n]||0)*S.e;}
+  /* lancette all'ora vera */
+  var d=new Date(), sec=d.getSeconds()+(reduce?0:d.getMilliseconds()/1000), mn=d.getMinutes()+sec/60, hr=(d.getHours()%12)+mn/60;
+  hS.rotation.z=-sec/60*Math.PI*2; hM.rotation.z=-mn/60*Math.PI*2; hH.rotation.z=-hr/12*Math.PI*2;
+  if(!reduce){var tt=now/1000;gearList.forEach(function(g){g.rotation.z=tt*g.userData.sp*.6;});bal.rotation.z=Math.sin(tt*Math.PI*2*2.5)*1.6;}
+  cv.style.opacity=S.show.toFixed(3);
+  /* passi e etichette */
+  var st=Math.min(3,Math.floor(S.prog*4.2));
+  if(st!==lastStep){lastStep=st;steps.forEach(function(p,i){p.classList.toggle("on",i===st);});meter.forEach(function(m,i){m.classList.toggle("on",i<=st);});}
+  var showL=S.e>.55;
+  W.updateMatrixWorld();
+  lbls.forEach(function(l,i){
+    var g=parts[l.dataset.p]; if(!g){return;}
+    var up=LUP[l.dataset.p];
+    V.set(0,up?1.02:-1.02,0);
+    g.localToWorld(V); V.project(cam);
+    var px=(V.x*.5+.5)*vw, py=(-V.y*.5+.5)*vh+(up?-26:26);
+    l.style.transform="translate("+px.toFixed(0)+"px,"+py.toFixed(0)+"px) translate(-6px,-50%)";
+    l.style.opacity=showL?1:0;
+  });
+  R.render(scene,cam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* scelte */
+function pick(id,fn){[].slice.call(document.querySelectorAll(id+" button")).forEach(function(b,_,all){b.addEventListener("click",function(){all.forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});fn(b.dataset.v,b.getAttribute("aria-label"));});});}
+var names={d:"Avorio",c:"acciaio"};
+pick("#swd",function(v,l){curDial=v;paintDial(v);names.d=l;$("#pname").textContent=names.d+" · "+names.c.toLowerCase();});
+pick("#swc",function(v,l){curCase=v;setCase(v);names.c=l;$("#pname").textContent=names.d+" · "+names.c.toLowerCase();});
+})();
+</script>
+</body>
+</html>

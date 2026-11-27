@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Colle dei Gufi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap">
+<style>
+/* Sera in cantina: prugna scura, rosa cipria, oro del tappo. L'apertura è un video che scorre con la pagina. */
+:root{
+  --night:#170c13; --plum:#24121d; --plum-2:#311a28; --line:#4a2c3c;
+  --rose:#f2dfe6; --dim:#bfa3ae; --gold:#cfa760;
+  --f-d:"Cormorant Garamond", Georgia, serif; --f-b:"Jost", "Segoe UI", system-ui, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--night);color:var(--rose);font:17px/1.6 var(--f-b);padding-bottom:env(safe-area-inset-bottom,0px)}
+.w{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-d);font-weight:500;line-height:1;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.banner{background:var(--gold);color:var(--night);font-size:.85rem;padding-top:env(safe-area-inset-top,0px)}
+.banner .w{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:.45rem}
+.scrub{height:230vh;position:relative}
+.pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.pin canvas{position:absolute;inset:0;width:100%;height:100%}
+.pin::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,12,19,.15) 0%,rgba(23,12,19,.1) 45%,rgba(23,12,19,.85) 100%)}
+.cap{position:absolute;left:0;right:0;bottom:8vh;z-index:2;text-shadow:0 2px 18px rgba(23,12,19,.75)}
+.cap .w{display:grid;gap:1rem}
+.eyebrow{font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.cap h1{font-size:clamp(3.2rem,11vw,8rem);letter-spacing:.06em;text-transform:uppercase}
+.line{font-family:var(--f-d);font-style:italic;font-size:clamp(1.3rem,3vw,2rem);max-width:30ch;min-height:2.4em;transition:opacity .5s}
+.credit{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:12px;z-index:2;font-size:.7rem;color:var(--dim)}
+.bar{position:absolute;left:0;bottom:0;height:3px;background:var(--gold);z-index:2;width:0}
+section{padding-block:clamp(3.5rem,8vw,6rem);border-top:1px solid var(--line)}
+.sh h2{font-size:clamp(2.4rem,6vw,4rem)}
+.sh p{color:var(--dim);margin-top:.6rem;max-width:48ch}
+.wines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem;margin-top:2rem}
+@media (max-width:860px){.wines{grid-template-columns:minmax(0,1fr)}}
+.wine{background:var(--plum);border:1px solid var(--line);padding:1.4rem;display:grid;gap:.9rem}
+.wine h3{font-size:2rem}
+.wine .t{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.wine p{color:var(--dim);font-size:.95rem}
+.meter{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.6rem;align-items:center;font-size:.82rem;color:var(--dim)}
+.meter span{display:block;height:4px;background:var(--line);position:relative;overflow:hidden}
+.meter span i{position:absolute;inset:0 auto 0 0;background:var(--gold);width:var(--v);transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.wine.pre .meter span i{transform:scaleX(0)}
+.year{list-style:none;margin:2rem 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem}
+@media (max-width:860px){.year{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.year{grid-template-columns:minmax(0,1fr)}}
+.year li{border-top:1px solid var(--gold);padding-top:.8rem}
+.year b{font-family:var(--f-d);font-size:1.6rem;font-weight:500;display:block}
+.year span{color:var(--dim);font-size:.95rem}
+.visit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;margin-top:2rem;align-items:start}
+@media (max-width:820px){.visit{grid-template-columns:minmax(0,1fr)}}
+.opts{display:grid;gap:.8rem}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.9rem;align-items:center;border:1px solid var(--line);padding:1rem;cursor:pointer;background:var(--plum)}
+.opt:has(input:checked){border-color:var(--gold)}
+.opt input{accent-color:var(--gold)}
+.opt b{font-family:var(--f-d);font-size:1.4rem;font-weight:500;display:block}
+.opt small{color:var(--dim)}
+.opt em{font-style:normal;color:var(--gold);white-space:nowrap}
+.ppl{display:flex;align-items:center;gap:.8rem;margin-top:.4rem}
+.ppl label{color:var(--dim)}
+.ppl input{width:5rem;font:inherit;color:var(--rose);background:var(--plum);border:1px solid var(--line);padding:.45rem .6rem}
+.out{background:var(--plum-2);border:1px solid var(--line);padding:1.2rem;display:grid;gap:1rem}
+.out .tot{font-family:var(--f-d);font-size:2.4rem}
+.b{font:inherit;font-weight:500;padding:.75rem 1.2rem;border:1px solid var(--gold);background:var(--gold);color:var(--night);cursor:pointer;justify-self:start}
+.ok{font-size:.85rem;color:var(--gold)}
+footer{padding-block:1.5rem;color:var(--dim);font-size:.82rem;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion: reduce){.scrub{height:auto}.pin{position:relative;height:80vh}.meter span i{transition:none}.wine.pre .meter span i{transform:none}}
+</style>
+</head>
+<body>
+<div class="banner"><div class="w"><span>Attività inventata da Mila Studio per mostrare uno stile di sito. Non esiste.</span><a href="../" id="back">← Torna a Mila Studio</a></div></div>
+
+<div class="scrub" id="scrub">
+  <div class="pin">
+    <canvas id="cv" aria-label="Casale sulla collina tra le vigne, al tramonto"></canvas>
+    <span class="credit">Foto di repertorio: Enrico Pighetti, CC BY 2.0 · animata con l'AI</span>
+    <div class="cap"><div class="w">
+      <div class="eyebrow">Cantina · Borgo Sereno</div>
+      <h1>Colle dei Gufi</h1>
+      <p class="line" id="line">Tre ettari di vigna sul colle, una famiglia, nessuna fretta.</p>
+    </div></div>
+    <div class="bar" id="bar"></div>
+  </div>
+</div>
+
+<section>
+  <div class="w">
+    <div class="sh"><h2>I nostri vini</h2><p>Pochi, fatti con le uve del colle. Le barre dicono com'è il vino in bocca.</p></div>
+    <div class="wines">
+      <article class="wine pre"><span class="t">Rosso · Sangiovese</span><h3>Gufo Reale</h3><p>Ciliegia, viola, un filo di spezia. Per la carne e le serate lunghe.</p>
+        <div class="meter">Corpo<span><i style="--v:80%"></i></span></div><div class="meter">Acidità<span><i style="--v:60%"></i></span></div><div class="meter">Tannino<span><i style="--v:70%"></i></span></div></article>
+      <article class="wine pre"><span class="t">Bianco · Trebbiano</span><h3>Civetta</h3><p>Fresco, sapido, profuma di mela e fiori bianchi. Da aperitivo.</p>
+        <div class="meter">Corpo<span><i style="--v:40%"></i></span></div><div class="meter">Acidità<span><i style="--v:80%"></i></span></div><div class="meter">Tannino<span><i style="--v:10%"></i></span></div></article>
+      <article class="wine pre"><span class="t">Rosato · Sangiovese</span><h3>Barbagianni</h3><p>Fragola e pompelmo, beverino. L'estate in bottiglia.</p>
+        <div class="meter">Corpo<span><i style="--v:45%"></i></span></div><div class="meter">Acidità<span><i style="--v:70%"></i></span></div><div class="meter">Tannino<span><i style="--v:25%"></i></span></div></article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <div class="sh"><h2>Un anno sul colle</h2></div>
+    <ol class="year">
+      <li><b>Inverno</b><span>Potatura, a mano, vite per vite.</span></li>
+      <li><b>Primavera</b><span>Germogli e prime visite in vigna.</span></li>
+      <li><b>Settembre</b><span>Vendemmia: puoi venire a raccogliere con noi.</span></li>
+      <li><b>Autunno</b><span>Il vino nuovo e le cene in cantina.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <div class="sh"><h2>Vieni a trovarci</h2><p>Scegli la visita: ti prepariamo il messaggio da mandarci.</p></div>
+    <div class="visit">
+      <div>
+        <div class="opts" id="opts">
+          <label class="opt"><input type="radio" name="v" value="Classica" data-p="15" checked><span><b>Classica</b><small>Vigna, cantina e tre vini · 1 ora</small></span><em>15 €</em></label>
+          <label class="opt"><input type="radio" name="v" value="Con tagliere" data-p="25"><span><b>Con tagliere</b><small>Tre vini, salumi e formaggi del borgo · 1 ora e mezza</small></span><em>25 €</em></label>
+          <label class="opt"><input type="radio" name="v" value="Verticale" data-p="40"><span><b>Verticale</b><small>Gufo Reale in quattro annate · 2 ore</small></span><em>40 €</em></label>
+        </div>
+        <div class="ppl"><label for="np">Persone</label><input type="number" id="np" min="1" max="20" value="2"></div>
+      </div>
+      <div class="out">
+        <div><small style="color:var(--dim)">Totale indicativo</small><div class="tot" id="tot"></div></div>
+        <p id="msg"></p>
+        <button class="b" type="button" id="cp">Copia il messaggio</button>
+        <span class="ok" id="ok" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+</section>
+<footer><div class="w">Colle dei Gufi è un esempio creato da Mila Studio. Nomi, vini e prezzi sono inventati. Foto di partenza: "San Quirico d'Orcia", Enrico Pighetti, Wikimedia Commons, CC BY 2.0; il movimento è fatto con l'AI.</div></footer>
+
+<script>
+(function(){
+document.getElementById("back").addEventListener("click", function(e){ if (history.length > 1){ e.preventDefault(); history.back(); } });
+var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var N = 48, imgs = [], cv = document.getElementById("cv"), g = cv.getContext("2d"), cur = -1;
+function src(i){ return "../media/colle/f" + String(i+1).padStart(2,"0") + ".jpg"; }
+for (var i=0;i<N;i++){ var im = new Image(); im.decoding = "async"; im.src = src(i); imgs.push(im); }
+function fit(){
+  var d = Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
+  cv.width = r.width*d; cv.height = r.height*d; cur = -1; paint(true);
+}
+function draw(k){
+  var im = imgs[k]; if (!im.complete || !im.naturalWidth){ for (var j=k;j>=0;j--){ if (imgs[j].complete && imgs[j].naturalWidth){ im = imgs[j]; break; } } }
+  if (!im.naturalWidth) return;
+  var s = Math.max(cv.width/im.naturalWidth, cv.height/im.naturalHeight), w = im.naturalWidth*s, h = im.naturalHeight*s;
+  g.drawImage(im, (cv.width-w)/2, (cv.height-h)/2, w, h);
+}
+var LINES = ["Tre ettari di vigna sul colle, una famiglia, nessuna fretta.", "Il sole cala sul Sangiovese.", "Ti aspettiamo in cantina."];
+var lineEl = document.getElementById("line"), li = 0;
+function paint(force){
+  var box = document.getElementById("scrub").getBoundingClientRect();
+  var p = reduce ? 0 : Math.max(0, Math.min(1, -box.top / Math.max(1, box.height - innerHeight)));
+  var k = Math.round(p*(N-1));
+  if (k !== cur || force){ cur = k; draw(k); }
+  document.getElementById("bar").style.width = (p*100) + "%";
+  var n = p < .34 ? 0 : p < .7 ? 1 : 2;
+  if (n !== li){ li = n; lineEl.style.opacity = 0; setTimeout(function(){ lineEl.textContent = LINES[li]; lineEl.style.opacity = 1; }, 250); }
+}
+imgs[0].onload = function(){ paint(true); };
+addEventListener("resize", fit);
+addEventListener("scroll", function(){ requestAnimationFrame(function(){ paint(false); }); }, {passive:true});
+fit();
+
+if ("IntersectionObserver" in window && !reduce){
+  var io = new IntersectionObserver(function(en){ en.forEach(function(x){ if (x.isIntersecting){ x.target.classList.remove("pre"); io.unobserve(x.target); } }); }, {threshold:.3});
+  document.querySelectorAll(".wine").forEach(function(w){ io.observe(w); });
+} else document.querySelectorAll(".wine").forEach(function(w){ w.classList.remove("pre"); });
+
+function calc(){
+  var r = document.querySelector("#opts input:checked"), n = Math.max(1, parseInt(document.getElementById("np").value,10) || 1);
+  document.getElementById("tot").textContent = (r.dataset.p*n) + " €";
+  document.getElementById("msg").textContent = "Buongiorno, vorremmo prenotare la visita " + r.value.toLowerCase() + " per " + n + (n === 1 ? " persona" : " persone") + ". Quali giorni avete liberi la prossima settimana?";
+}
+document.getElementById("opts").addEventListener("change", calc);
+document.getElementById("np").addEventListener("input", calc);
+calc();
+document.getElementById("cp").addEventListener("click", function(){
+  var ok = document.getElementById("ok");
+  try{ navigator.clipboard.writeText(document.getElementById("msg").textContent).then(function(){ ok.textContent = "Copiato: incollalo su WhatsApp o in una email"; }, function(){ ok.textContent = "Seleziona il testo e copialo"; }); }catch(e){ ok.textContent = "Seleziona il testo e copialo"; }
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Olmo &amp; Figli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* Bottega di notte: legno scuro, testo color betulla, le quote del disegno in giallo segatura */
+:root{
+  --walnut:#22160e; --walnut-2:#2e1e13; --line:#4a3424;
+  --birch:#f1e4cf; --dust:#c9b393; --saw:#e0b85a; --moss:#7f9a6a;
+  --f-d:"Fraunces", Georgia, serif; --f-b:"Work Sans", "Segoe UI", system-ui, sans-serif; --f-m:"IBM Plex Mono", Consolas, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--walnut);color:var(--birch);font:16px/1.6 var(--f-b);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.w{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-d);font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--saw);outline-offset:3px}
+.banner{background:var(--saw);color:var(--walnut);font-size:.85rem}
+.banner .w{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap;padding-block:.45rem}
+.banner a{font-weight:500}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.hero .w{position:relative;padding-block:clamp(3rem,10vw,7rem)}
+.kicker{font-family:var(--f-m);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--saw)}
+.hero h1{font-size:clamp(3rem,10vw,7.5rem);letter-spacing:-.02em;margin-top:1rem}
+.hero h1 i{font-weight:400;color:var(--dust)}
+.hero p{font-size:1.2rem;max-width:34ch;margin-top:1.2rem;color:var(--birch)}
+.btns{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.b{display:inline-flex;padding:.8rem 1.2rem;border-radius:2px;text-decoration:none;font-weight:500;border:1px solid var(--birch);background:none;color:var(--birch);font:inherit;cursor:pointer}
+.b.main{background:var(--birch);color:var(--walnut)}
+section{padding-block:clamp(3.5rem,8vw,6rem);border-bottom:1px solid var(--line)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:2rem}
+.sh h2{font-size:clamp(2rem,5vw,3.4rem)}
+.sh p{color:var(--dust);max-width:44ch}
+.works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+@media (max-width:860px){.works{grid-template-columns:minmax(0,1fr)}}
+.work{background:var(--walnut-2);border:1px solid var(--line);padding:1.2rem;display:grid;gap:.8rem}
+.work svg{width:100%;height:auto;display:block}
+.work h3{font-size:1.5rem}
+.work p{color:var(--dust);font-size:.95rem}
+.cfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2rem;align-items:start}
+@media (max-width:860px){.cfg{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:grid;gap:1.1rem}
+.ctl label{display:grid;gap:.35rem;font-family:var(--f-m);font-size:.8rem;color:var(--dust)}
+.ctl output{color:var(--birch)}
+input[type=range]{width:100%;accent-color:var(--saw)}
+.ess{display:flex;gap:.5rem;flex-wrap:wrap}
+.ess button{font:inherit;font-size:.9rem;padding:.4rem .8rem;border:1px solid var(--line);background:none;color:var(--birch);cursor:pointer;border-radius:2px}
+.ess button[aria-pressed=true]{border-color:var(--saw);color:var(--saw)}
+.board{background:var(--walnut-2);border:1px solid var(--line);padding:1rem}
+.board svg{width:100%;height:auto;display:block}
+.msg{margin-top:1rem;background:var(--walnut);border:1px dashed var(--dust);padding:.9rem;font-size:.95rem}
+.msgrow{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:.8rem}
+.ok{font-family:var(--f-m);font-size:.8rem;color:var(--moss)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2rem;counter-reset:s}
+@media (max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps li{border-top:2px solid var(--saw);padding-top:.8rem;counter-increment:s}
+.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--f-m);color:var(--saw);font-size:.85rem}
+.steps h3{font-size:1.3rem;margin:.3rem 0 .4rem}
+.steps p{color:var(--dust);font-size:.95rem}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem}
+@media (max-width:760px){.contact{grid-template-columns:minmax(0,1fr)}}
+.contact dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5rem 1.2rem}
+.contact dt{font-family:var(--f-m);font-size:.8rem;color:var(--dust)}
+.contact dd{margin:0}
+footer{padding-block:1.5rem;color:var(--dust);font-size:.82rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="banner"><div class="w"><span>Attività inventata da Mila Studio per mostrare uno stile di sito. Non esiste.</span><a href="../" id="back">← Torna a Mila Studio</a></div></div>
+
+<header class="hero">
+  <canvas id="grain" aria-hidden="true"></canvas>
+  <div class="w">
+    <div class="kicker">Falegnameria · Borgo Sereno · dal 1971</div>
+    <h1>Olmo <i>&amp;</i> Figli</h1>
+    <p>Cucine, scale e librerie su misura. Disegniamo noi, costruiamo noi, montiamo noi.</p>
+    <div class="btns"><a class="b main" href="#misure">Dacci le misure</a><a class="b" href="#lavori">Guarda i lavori</a></div>
+  </div>
+</header>
+
+<section id="lavori">
+  <div class="w">
+    <div class="sh"><h2>Lavori su misura</h2><p>Ogni pezzo nasce da un sopralluogo e da un disegno quotato, come questi.</p></div>
+    <div class="works">
+      <article class="work">
+        <svg viewBox="0 0 300 190" aria-label="Disegno di una cucina"><g fill="none" stroke="#f1e4cf" stroke-width="2"><rect x="20" y="40" width="260" height="40"/><rect x="20" y="100" width="260" height="70"/><path d="M85 100v70M150 100v70M215 100v70M85 40v40M150 40v40M215 40v40"/></g><g stroke="#e0b85a" fill="#e0b85a" font-family="IBM Plex Mono, monospace" font-size="11"><path d="M20 182h260M20 178v8M280 178v8"/><text x="125" y="176" stroke="none">2600 mm</text></g></svg>
+        <h3>Cucine</h3><p>In rovere, noce o laccate. Ante, cassetti e piani misurati al millimetro sulla tua parete.</p>
+      </article>
+      <article class="work">
+        <svg viewBox="0 0 300 190" aria-label="Disegno di una scala"><g fill="none" stroke="#f1e4cf" stroke-width="2"><path d="M30 170h40v-25h40v-25h40v-25h40v-25h40v-25h40"/><path d="M30 170L270 45"/></g><g fill="#e0b85a" font-family="IBM Plex Mono, monospace" font-size="11"><text x="180" y="170">alzata 175</text><text x="180" y="185">pedata 280</text></g></svg>
+        <h3>Scale</h3><p>A giorno, a chiocciola o a sbalzo, con calcolo delle alzate fatto sul tuo vano.</p>
+      </article>
+      <article class="work">
+        <svg viewBox="0 0 300 190" aria-label="Disegno di una libreria"><g fill="none" stroke="#f1e4cf" stroke-width="2"><rect x="60" y="15" width="180" height="160"/><path d="M60 55h180M60 95h180M60 135h180M150 15v160"/></g><g stroke="#e0b85a" fill="#e0b85a" font-family="IBM Plex Mono, monospace" font-size="11"><path d="M255 15v160M251 15h8M251 175h8"/><text x="262" y="100" stroke="none">2100</text></g></svg>
+        <h3>Librerie</h3><p>Da una nicchia a una parete intera, anche sopra porte e finestre.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="misure">
+  <div class="w">
+    <div class="sh"><h2>Prova con una libreria</h2><p>Muovi le misure: il disegno si aggiorna e il messaggio per noi si scrive da solo.</p></div>
+    <div class="cfg">
+      <div class="ctl">
+        <label for="lw">Larghezza <output id="lwo"></output><input type="range" id="lw" min="600" max="3000" step="50" value="1800"></label>
+        <label for="lh">Altezza <output id="lho"></output><input type="range" id="lh" min="800" max="2700" step="50" value="2100"></label>
+        <label for="ls">Ripiani <output id="lso"></output><input type="range" id="ls" min="2" max="8" step="1" value="5"></label>
+        <label for="ld">Profondità <output id="ldo"></output><input type="range" id="ld" min="250" max="450" step="10" value="350"></label>
+        <div class="ctl" style="gap:.35rem"><span style="font-family:var(--f-m);font-size:.8rem;color:var(--dust)">Essenza</span>
+          <div class="ess" id="ess"><button type="button" aria-pressed="true" data-c="#b98a55">Rovere</button><button type="button" aria-pressed="false" data-c="#6b4426">Noce</button><button type="button" aria-pressed="false" data-c="#dcc39a">Abete</button></div>
+        </div>
+      </div>
+      <div>
+        <div class="board"><svg id="draw" viewBox="0 0 520 420" role="img" aria-label="Disegno quotato della libreria"></svg></div>
+        <div class="msg" id="msg"></div>
+        <div class="msgrow"><button class="b main" type="button" id="cp">Copia il messaggio</button><span class="ok" id="ok" aria-live="polite"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <div class="sh"><h2>Come lavoriamo</h2></div>
+    <ol class="steps">
+      <li><h3>Sopralluogo</h3><p>Veniamo a vedere e prendiamo le misure vere, non quelle a occhio.</p></li>
+      <li><h3>Disegno</h3><p>Ti mandiamo il disegno quotato e il preventivo, voce per voce.</p></li>
+      <li><h3>Laboratorio</h3><p>Costruiamo tutto nella nostra bottega, a Borgo Sereno.</p></li>
+      <li><h3>Posa</h3><p>Montiamo noi e lasciamo pulito.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="w contact">
+    <h2 style="font-size:clamp(2rem,5vw,3.4rem)">Passa in bottega o scrivici.</h2>
+    <dl>
+      <dt>Indirizzo</dt><dd>Via dei Noci 12, Borgo Sereno</dd>
+      <dt>Orari</dt><dd>Lun–Ven 8–12, 14–18 · Sab su appuntamento</dd>
+      <dt>WhatsApp</dt><dd>+39 000 000 0000</dd>
+    </dl>
+  </div>
+</section>
+<footer><div class="w">Olmo &amp; Figli è un esempio creato da Mila Studio. Nomi, indirizzo e numeri sono inventati.</div></footer>
+
+<script>
+(function(){
+var back = document.getElementById("back");
+back.addEventListener("click", function(e){ if (history.length > 1){ e.preventDefault(); history.back(); } });
+
+/* venature del legno */
+var cv = document.getElementById("grain"), g = cv.getContext("2d");
+function grain(){
+  var r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = r.width*d; cv.height = r.height*d;
+  var W = cv.width, H = cv.height, cx = W*.78, cy = H*1.25;
+  g.clearRect(0,0,W,H); g.lineWidth = 1.4*d;
+  for (var k=0;k<90;k++){
+    var rad = 30*d + k*14*d;
+    g.strokeStyle = k%5===0 ? "rgba(224,184,90,.16)" : "rgba(241,228,207,.07)";
+    g.beginPath();
+    for (var a=0;a<=Math.PI*2+.01;a+=.02){
+      var wob = Math.sin(a*3 + k*.4)*6*d + Math.sin(a*7 + k)*3*d;
+      var x = cx + Math.cos(a)*(rad*2.4 + wob), y = cy + Math.sin(a)*(rad + wob);
+      a === 0 ? g.moveTo(x,y) : g.lineTo(x,y);
+    }
+    g.stroke();
+  }
+}
+grain(); addEventListener("resize", grain);
+
+/* libreria quotata */
+var lw = document.getElementById("lw"), lh = document.getElementById("lh"), ls = document.getElementById("ls"), ld = document.getElementById("ld");
+var ess = document.getElementById("ess"), wood = "#b98a55", woodName = "rovere";
+ess.addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  ess.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); });
+  wood = b.dataset.c; woodName = b.textContent.toLowerCase(); draw();
+});
+function draw(){
+  var W = +lw.value, H = +lh.value, S = +ls.value, D = +ld.value;
+  document.getElementById("lwo").textContent = W + " mm";
+  document.getElementById("lho").textContent = H + " mm";
+  document.getElementById("lso").textContent = S;
+  document.getElementById("ldo").textContent = D + " mm";
+  var k = Math.min(400/3000, 330/2700), w = W*k, h = H*k, x0 = 60 + (400 - w)/2, y0 = 30 + (330 - h);
+  var cols = W > 1600 ? Math.ceil(W/900) : 1, t = 18*k*2;
+  var s = '<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="'+wood+'" fill-opacity=".35" stroke="#f1e4cf" stroke-width="2"/>';
+  for (var i=1;i<S;i++){ var y = y0 + h*i/S; s += '<rect x="'+x0+'" y="'+(y - t/2)+'" width="'+w+'" height="'+t+'" fill="'+wood+'"/>'; }
+  for (var c=1;c<cols;c++){ var x = x0 + w*c/cols; s += '<rect x="'+(x - t/2)+'" y="'+y0+'" width="'+t+'" height="'+h+'" fill="'+wood+'"/>'; }
+  var yq = y0 + h + 28, xq = x0 + w + 24;
+  s += '<g stroke="#e0b85a" stroke-width="1.5"><path d="M'+x0+' '+(y0+h+6)+'V'+(yq+6)+'M'+(x0+w)+' '+(y0+h+6)+'V'+(yq+6)+'M'+x0+' '+yq+'H'+(x0+w)+'"/>';
+  s += '<path d="M'+(x0+w+6)+' '+y0+'H'+(xq+6)+'M'+(x0+w+6)+' '+(y0+h)+'H'+(xq+6)+'M'+xq+' '+y0+'V'+(y0+h)+'"/></g>';
+  s += '<g fill="#e0b85a" font-family="IBM Plex Mono, monospace" font-size="13"><text x="'+(x0+w/2)+'" y="'+(yq-6)+'" text-anchor="middle">'+W+'</text>';
+  s += '<text x="'+(xq+8)+'" y="'+(y0+h/2)+'" transform="rotate(-90 '+(xq+8)+' '+(y0+h/2)+')" text-anchor="middle" dy="10">'+H+'</text></g>';
+  s += '<text x="60" y="410" fill="#c9b393" font-family="IBM Plex Mono, monospace" font-size="12">PROSPETTO · prof. '+D+' mm · '+S+' ripiani · '+woodName+'</text>';
+  document.getElementById("draw").innerHTML = s;
+  document.getElementById("msg").textContent = "Buongiorno, vorrei un preventivo per una libreria in " + woodName + " di " + W + " × " + H + " mm, profondità " + D + " mm, con " + S + " ripiani. Quando potete passare per le misure?";
+}
+[lw,lh,ls,ld].forEach(function(el){ el.addEventListener("input", draw); });
+draw();
+document.getElementById("cp").addEventListener("click", function(){
+  var t = document.getElementById("msg").textContent, ok = document.getElementById("ok");
+  try{ navigator.clipboard.writeText(t).then(function(){ ok.textContent = "Copiato: incollalo su WhatsApp"; }, function(){ ok.textContent = "Seleziona il testo e copialo"; }); }catch(e){ ok.textContent = "Seleziona il testo e copialo"; }
+});
+})();
+</script>
+</body>
+</html>
