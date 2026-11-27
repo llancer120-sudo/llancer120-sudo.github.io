@@ -424,27 +424,52 @@ var portrait=window.matchMedia("(max-aspect-ratio: 1/1)");
 function tease(t){return t*t*(3-2*t);}
 /* n = fotogrammi; pack = fotogrammi per file (2: p001.jpg contiene f001 sopra e f002 sotto) */
 function Film(o){
-  var F={n:o.n, P:o.pack||1, stops:o.stops||[0,1], dir:o.dir, sec:$(o.sec), gen:0, set:null, imgs:[], ok:[], nOk:0, cur:1, drawn:-1, go:!o.lazy, onload:o.onload||function(){}};
+  var F={n:o.n, P:o.pack||1, stops:o.stops||[0,1], dir:o.dir, sec:$(o.sec), gen:0, set:null, blobs:[], imgs:[], iok:[], ok:[], nOk:0, cur:1, drawn:-1, go:!o.lazy, onload:o.onload||function(){}};
   F.m=Math.ceil(F.n/F.P);
   F.cv=F.sec.querySelector("canvas"); F.g=F.cv.getContext("2d");
   F.steps=[].slice.call(F.sec.querySelectorAll(".tstep")); F.cue=F.sec.querySelector(".tcue"); F.trk=F.sec.querySelector(".ttrk");
   F.fname=function(k){return (F.P>1?"p":"f")+("00"+k).slice(-3)+".jpg";};
+  /* "bm": i file arrivano come dati e vengono decodificati in background (createImageBitmap da Blob),
+     gia' alla misura dello schermo; a ogni fotogramma resta solo una copia veloce.
+     "img": per i browser che non lo sanno fare, si disegna dalle immagini come prima. */
+  F.mode=(window.createImageBitmap&&window.fetch&&window.Blob)?"bm":"img";
   F.load=function(which){
     if(!F.go||F.set===which)return;
-    F.set=which; F.imgs=[]; F.ok=[]; F.nOk=0; F.drawn=-1; F.fw=0; F.bmClear(); var gen=++F.gen;
+    F.set=which; F.blobs=[]; F.imgs=[]; F.iok=[]; F.ok=[]; F.nOk=0; F.drawn=-1; F.fw=0; F.bmClear(); var gen=++F.gen;
     var order=[1], seen={1:1};
     for(var st=32;st>=1;st=Math.floor(st/2)){for(var k=1;k<=F.m;k+=st)if(!seen[k]){seen[k]=1;order.push(k);} if(st===1)break;}
-    order.forEach(function(k){
-      var im=new Image(); im.decoding="async";
-      im.onload=function(){if(gen!==F.gen)return;if(!F.fw){F.fw=im.naturalWidth;F.fh=im.naturalHeight/F.P;}F.ok[k]=true;F.nOk++;F.prog();if(Math.abs(k-Math.ceil(F.cur/F.P))<20)F.drawn=-1;};
-      im.onerror=function(){if(gen!==F.gen)return;F.nOk++;F.prog();};
-      im.src=F.dir+which+"/"+F.fname(k); F.imgs[k]=im;
-    });
+    var q=order.slice(), active=0;
+    function next(){while(active<6&&q.length){active++;get(q.shift());}}
+    function done(k,good){active--; if(gen!==F.gen)return; if(good)F.ok[k]=true; F.nOk++; F.prog(); if(good&&Math.abs(k-Math.ceil(F.cur/F.P))<20)F.drawn=-1; next();}
+    function get(k){
+      var url=F.dir+which+"/"+F.fname(k);
+      if(F.mode!=="bm"){F.makeImg(k,url,gen,function(good){done(k,good);});return;}
+      fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();}).then(function(b){
+        if(gen!==F.gen)return;
+        F.blobs[k]=b;
+        if(!F.fw&&!F.measuring){F.measuring=true;
+          createImageBitmap(b).then(function(full){if(gen!==F.gen)return;F.fw=full.width;F.fh=full.height/F.P;if(full.close)full.close();F.drawn=-1;},function(){F.toImg();});}
+        done(k,true);
+      }).catch(function(){done(k,false);});
+    }
+    F.measuring=false; next();
+  };
+  F.makeImg=function(k,src,gen,cb){
+    var im=new Image(); im.decoding="async";
+    im.onload=function(){if(gen!==F.gen)return;if(!F.fw){F.fw=im.naturalWidth;F.fh=im.naturalHeight/F.P;}F.imgs[k]=im;F.iok[k]=true;F.drawn=-1;if(cb)cb(true);};
+    im.onerror=function(){if(cb)cb(false);};
+    im.src=src;
+  };
+  F.toImg=function(){            /* ripiego: questo browser non sa preparare i fotogrammi in background */
+    if(F.mode==="img")return; F.mode="img"; F.bmClear();
+    F.blobs.forEach(function(b,k){if(b)F.makeImg(k,URL.createObjectURL(b),F.gen);});
   };
   F.prog=function(){
     if(F.trk){F.trk.style.width=(F.nOk/F.m*100)+"%"; if(F.nOk>=F.m)setTimeout(function(){F.trk.style.opacity=0;},300);}
     F.onload(F);
   };
+  F.bm={}; F.bmPend={}; F.nPend=0; F.bmMax=16;
+  F.bmClear=function(){for(var k in F.bm){if(F.bm[k].close)F.bm[k].close();} F.bm={}; F.bmPend={}; F.nPend=0; F.bmGen=(F.bmGen||0)+1;};
   F.size=function(){
     /* telefono: fino a 2,5x per avere i testi nitidi (i fotogrammi mob sono larghi 1080); computer: 1,5x */
     var dpr=Math.min(window.devicePixelRatio||1,portrait.matches?2.5:1.5), w=F.cv.clientWidth, h=F.cv.clientHeight;
@@ -453,10 +478,6 @@ function Film(o){
     F.bmClear(); F.bmMax=Math.max(8,Math.min(48,Math.floor(160e6/(F.cv.width*F.cv.height*4))));
     F.drawn=-1; F.load(portrait.matches?"mob":"desk");
   };
-  /* fotogrammi gia' decodificati alla misura dello schermo (ImageBitmap), fatti in background:
-     cosi' il disegno a ogni fotogramma e' solo una copia, senza scatti */
-  F.bm={}; F.bmPend={}; F.nPend=0; F.bmMax=16; F.noBm=!window.createImageBitmap;
-  F.bmClear=function(){for(var k in F.bm){if(F.bm[k].close)F.bm[k].close();} F.bm={}; F.bmPend={}; F.nPend=0; F.bmGen=(F.bmGen||0)+1;};
   F.geom=function(iw,ih){
     var cw=F.cv.width, ch=F.cv.height, s, x, y;
     if(F.set==="mob"){ s=cw/iw; if(ih*s<ch*.72)s=ch*.72/ih; x=(cw-iw*s)/2; y=Math.round(ch*.04); }
@@ -464,51 +485,50 @@ function Film(o){
     return {x:x,y:y,w:iw*s,h:ih*s};
   };
   F.want=function(i){
-    if(F.noBm||i<1||i>F.n||F.bm[i]||F.bmPend[i]||F.nPend>=4)return;
-    var k=Math.ceil(i/F.P); if(!F.ok[k])return;
-    var im=F.imgs[k], iw=im.naturalWidth, ih=im.naturalHeight/F.P, g=F.geom(iw,ih), gen=F.bmGen;
+    if(F.mode!=="bm"||!F.fw||i<1||i>F.n||F.bm[i]||F.bmPend[i]||F.nPend>=4)return;
+    var k=Math.ceil(i/F.P), b=F.blobs[k]; if(!b)return;
+    var g=F.geom(F.fw,F.fh), gen=F.bmGen;
     F.bmPend[i]=1; F.nPend++;
-    var p; try{ p=createImageBitmap(im,0,((i-1)%F.P)*ih,iw,ih,{resizeWidth:Math.max(1,Math.round(g.w)),resizeHeight:Math.max(1,Math.round(g.h)),resizeQuality:"high"}); }catch(e){ F.noBm=true; return; }
-    p.then(function(b){
-      if(gen!==F.bmGen){if(b.close)b.close();return;}
-      F.nPend--; delete F.bmPend[i]; F.bm[i]=b;
+    var p; try{ p=createImageBitmap(b,0,((i-1)%F.P)*F.fh,F.fw,F.fh,{resizeWidth:Math.max(1,Math.round(g.w)),resizeHeight:Math.max(1,Math.round(g.h)),resizeQuality:"high"}); }catch(e){ F.toImg(); return; }
+    p.then(function(bmp){
+      if(gen!==F.bmGen){if(bmp.close)bmp.close();return;}
+      F.nPend--; delete F.bmPend[i]; F.bm[i]=bmp;
       var keys=Object.keys(F.bm), c=F.cur;
       while(keys.length>F.bmMax){            /* tieni i fotogrammi piu' vicini a dove sei */
         var far=-1,fd=-1; keys.forEach(function(q){var d=Math.abs(q-c);if(d>fd){fd=d;far=q;}});
         if(F.bm[far].close)F.bm[far].close(); delete F.bm[far]; keys=Object.keys(F.bm);
       }
       if(Math.abs(i-Math.round(F.cur))<2)F.drawn=-1;
-    },function(){ if(gen===F.bmGen){F.nPend--; delete F.bmPend[i];} F.noBm=true; });
+    },function(){ if(gen===F.bmGen){F.nPend--; delete F.bmPend[i];} F.toImg(); });
   };
   F.start=function(){if(F.go)return; F.go=true; F.size();};
-  /* fotogramma i -> file k e riga j; se il file non e' ancora arrivato usa il piu' vicino */
+  /* ripiego "img": fotogramma i -> immagine k e riga j, o la piu' vicina gia' arrivata */
   F.nearest=function(i){
     var k=Math.ceil(i/F.P);
     for(var d=0;d<F.m;d++){
       var a=k-d,b=k+d;
-      if(a>=1&&F.ok[a])return {im:F.imgs[a],j:d?F.P-1:(i-1)%F.P};
-      if(b<=F.m&&F.ok[b])return {im:F.imgs[b],j:d?0:(i-1)%F.P};
+      if(a>=1&&F.iok[a])return {im:F.imgs[a],j:d?F.P-1:(i-1)%F.P};
+      if(b<=F.m&&F.iok[b])return {im:F.imgs[b],j:d?0:(i-1)%F.P};
     }
     return null;
   };
-  /* disegna il fotogramma i: prima la versione gia' decodificata (sua o la piu' vicina), se no l'immagine */
+  F.paint=function(src,sx,sy,sw,sh){
+    var g=F.g, cw=F.cv.width, ch=F.cv.height, gm=F.geom(F.fw,F.fh);
+    g.fillStyle="#0f0d0a"; g.fillRect(0,0,cw,ch);
+    if(sw)g.drawImage(src,sx,sy,sw,sh,gm.x,gm.y,gm.w,gm.h); else g.drawImage(src,gm.x,gm.y,gm.w,gm.h);
+    F.feather(gm.x,gm.y,gm.w,gm.h,cw,ch);
+  };
+  /* disegna il fotogramma i: il suo gia' pronto, o il piu' vicino gia' pronto (poi arriva il suo) */
   F.draw=function(i){
-    var g=F.g, cw=F.cv.width, ch=F.cv.height, b=F.bm[i], exact=!!b, gm;
-    if(!b&&!F.noBm){for(var d=1;d<=10&&!b;d++){b=F.bm[i-d]||F.bm[i+d];}}
-    if(b&&F.fw){
-      gm=F.geom(F.fw,F.fh);
-      g.fillStyle="#0f0d0a"; g.fillRect(0,0,cw,ch);
-      g.drawImage(b,gm.x,gm.y,gm.w,gm.h);
-      F.feather(gm.x,gm.y,gm.w,gm.h,cw,ch);
-      return true;                     /* se era un vicino, want() fa ridisegnare quando arriva quello giusto */
+    if(!F.fw)return false;
+    if(F.mode==="bm"){
+      var b=F.bm[i]; for(var d=1;d<=12&&!b;d++){b=F.bm[i-d]||F.bm[i+d];}
+      if(!b)return false;
+      F.paint(b); return true;
     }
     var r=F.nearest(i); if(!r)return false;
-    var im=r.im, iw=im.naturalWidth, ih=im.naturalHeight/F.P;
-    gm=F.geom(iw,ih);
-    g.fillStyle="#0f0d0a"; g.fillRect(0,0,cw,ch);
-    g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
-    g.drawImage(im,0,r.j*ih,iw,ih,gm.x,gm.y,gm.w,gm.h);
-    F.feather(gm.x,gm.y,gm.w,gm.h,cw,ch); return true;
+    F.g.imageSmoothingEnabled=true; F.g.imageSmoothingQuality="high";
+    F.paint(r.im,0,r.j*F.fh,F.fw,F.fh); return true;
   };
   F.feather=function(x,y,w,h,cw,ch){
     var g=F.g, E=Math.round(Math.min(cw,ch)*.12), bg="rgba(15,13,10,";
@@ -546,7 +566,7 @@ function Film(o){
     if(f!==F.drawn&&F.draw(f))F.drawn=f;
     F.upd(p);
   };
-  F.still=function(){F.start(); var iv=setInterval(function(){if(F.ok[F.m]||F.ok[F.m-5]){F.draw(F.n);clearInterval(iv);}},300);};
+  F.still=function(){F.mode="img"; F.start(); var iv=setInterval(function(){if(F.iok[F.m]||F.iok[F.m-5]){F.draw(F.n);clearInterval(iv);}},300);};
   return F;
 }
 
