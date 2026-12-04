@@ -60,7 +60,17 @@ header nav a:hover{opacity:1;color:var(--oro)}
 .stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 25% at 50% 4%,rgba(255,236,200,.16),transparent 70%);pointer-events:none}
 .tela{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);aspect-ratio:1000/1550}
 .tela>*{position:absolute}
-.strato{opacity:0;transition:opacity .5s ease;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));pointer-events:none}
+.strato{opacity:0;transform:translate3d(0,-1.6%,0) scale(1.015);transform-origin:50% 0;transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));pointer-events:none;will-change:opacity,transform}
+.strato.su{opacity:1;transform:none}
+.consiglio{position:absolute;left:8px;right:8px;bottom:8px;z-index:20;background:rgba(12,15,28,.92);border:1px solid var(--oro);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--crema);opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s;pointer-events:none}
+.consiglio.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+@media(max-width:700px){.consiglio{font-size:12px;padding:8px 10px;line-height:1.35}.consiglio b{font-size:17px}}
+.consiglio b{display:block;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:19px;color:var(--oro);margin-bottom:2px}
+.consiglio i{font-style:normal;color:var(--oro)}
+.consiglio span{color:var(--crema2)}
+.consiglio em{display:block;font-style:normal;font-size:11px;letter-spacing:.06em;color:var(--crema2);margin-top:4px;opacity:.8}
+.abbina{margin-top:6px;padding:6px 14px;border-radius:30px;border:1px solid var(--oro);color:var(--oro);font-size:13px;letter-spacing:.03em}
+.abbina:hover{background:var(--oro);color:#1a1408}
 .corpo{left:0;top:0;width:100%;height:100%;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45))}
 .asta{left:49.3%;top:91%;width:1.4%;height:6.4%;background:linear-gradient(90deg,#7c5f2c,#e0bf7a,#7c5f2c)}
 .piede{left:36%;top:96.6%;width:28%;height:2.8%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#6a4a2e,#2b1b10 70%);box-shadow:0 8px 18px rgba(0,0,0,.6)}
@@ -183,10 +193,11 @@ dialog .nota{font-size:13px;color:var(--crema2)}
         </svg>
       </div>
       <div class="flash" id="flash"></div>
+      <div class="consiglio" id="consiglio" role="status"></div>
     </div>
     <div class="lato">
       <div class="armadio" id="armadio" aria-label="Armadio: trascina o usa le frecce"></div>
-      <div class="info"><div class="nome" id="nome"></div><div class="tess" id="tess"></div></div>
+      <div class="info"><div class="nome" id="nome"></div><div class="tess" id="tess"></div><button class="abbina" id="consigli2">✦ Con cosa lo abbino?</button></div>
       <div class="ctrl">
         <button class="freccia" id="prev" aria-label="Capo precedente">‹</button>
         <input type="range" id="slider" min="0" max="0" value="0" aria-label="Scorri l'armadio">
@@ -197,10 +208,10 @@ dialog .nota{font-size:13px;color:var(--crema2)}
   <div class="riepilogo">
     <div class="chips" id="chips"></div>
     <div class="azioni">
-      <button class="btn" id="caso">Abbina a caso</button>
+      <button class="btn oro" id="consigli">✦ Consigliami un abbinamento</button>
       <button class="btn" id="firma">Il look della casa</button>
       <button class="btn" id="togli">Togli tutto</button>
-      <button class="btn oro" id="prenota">Prenota una prova</button>
+      <button class="btn" id="prenota">Prenota una prova</button>
     </div>
   </div>
 </section>
@@ -331,14 +342,14 @@ function veste(k,id){
  addosso[k]=id;aggiorna();renderTabsStato();
  if(k==='pantalone'){const S=strati.camicia;clipCamicia(S.a);clipCamicia(S.b)}
  const L=strati[k];if(!L)return;
- if(!id){if(L.cur)L[L.cur].style.opacity=0;L.cur=null;return}
+ if(!id){if(L.cur)L[L.cur].classList.remove('su');L.cur=null;return}
  const nx=L.cur==='a'?'b':'a',im=L[nx];
  const [x,y,w]=POS[k];
  im.dataset.id=id;im.src=`capi/${id}.webp`;
  Object.assign(im.style,{left:(x-w/2)/10+'%',top:y/15.5+'%',width:w/10+'%',zIndex:Z[k]+.5});
  if(k==='camicia')clipCamicia(im);
  const mostra=()=>{if(addosso[k]!==id||im.dataset.id!==id)return;
-  im.style.opacity=1;if(L.cur&&L.cur!==nx){const old=L[L.cur];old.style.zIndex=Z[k];old.style.opacity=0}L.cur=nx};
+  requestAnimationFrame(()=>{im.classList.add('su');if(L.cur&&L.cur!==nx){const old=L[L.cur];old.style.zIndex=Z[k];old.classList.remove('su')}L.cur=nx})};
  (im.decode?im.decode():Promise.resolve()).then(mostra,mostra);
 }
 function flash(t){const f=$('#flash');f.textContent=t;f.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('on'),1300)}
@@ -351,7 +362,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)r
 
 /* ---------- armadio: posizione continua, segue il dito e si ferma morbida ---------- */
 const arm=$('#armadio'),slider=$('#slider');
-let pos=0,target=0,raf=0,wc=100,gap=20,mostrato=-1,sliderAttivo=false,tiraArm=null;
+let auto=false,pos=0,target=0,raf=0,wc=100,gap=20,mostrato=-1,sliderAttivo=false,tiraArm=null;
 function misure(){const C=CAT[cat];if(C.arrivo)return;const W=arm.clientWidth,H=arm.clientHeight-46;const m=MIS[C.lista[0][0]];wc=Math.min(W*(W<300?.68:.6),H*m[0]/m[1]);gap=Math.max(18,wc*.13);
  [...arm.children].forEach(el=>{el.style.width=wc+'px';el.style.marginLeft=(-wc/2)+'px'})}
 function renderArmadio(salta){
@@ -360,32 +371,42 @@ function renderArmadio(salta){
  slider.disabled=false;slider.max=C.items.length-1;
  arm.innerHTML=C.items.map(([id,n],i)=>id?`<div class="capo" data-i="${i}"><div class="gancio"></div><img src="capi/${id}.webp" alt="${n}" draggable="false"></div>`:`<div class="capo vuoto" data-i="${i}"><div class="gancio"></div><div class="stampella"></div></div>`).join('');
  const cur=C.items.findIndex(([id])=>id===addosso[cat]);target=cur<0?0:cur;
- if(salta)pos=target;mostrato=-1;misure();disegna();anima();
+ if(salta){pos=target;vel=0}mostrato=-1;misure();disegna();anima();
 }
 function disegna(){
  const els=arm.children;
  for(let i=0;i<els.length;i++){const el=els[i];if(!el.classList.contains('capo'))continue;
   const o=i-pos,a=Math.abs(o),s=o<0?-1:1,t=Math.min(a,1),e=t*t*(3-2*t);
   const dx=a<=1?o*(wc/2+14):s*(wc/2+14+(a-1)*gap);
-  el.style.transform=`translateX(${dx.toFixed(1)}px) translateZ(${(-60*e).toFixed(1)}px) rotateY(${(-s*78*e).toFixed(2)}deg)`;
-  el.style.filter=a<.02?'none':`brightness(${Math.max(.35,1-.22*e-Math.max(0,a-1)*.08).toFixed(3)})`;
-  el.style.zIndex=100-Math.round(a*10);el.style.opacity=a>9?0:1}
+  // solo transform e opacity: il browser li muove senza ridisegnare le foto
+  el.style.transform=`translate3d(${dx.toFixed(2)}px,0,${(-60*e).toFixed(2)}px) rotateY(${(-s*78*e).toFixed(3)}deg)`;
+  el.style.opacity=a>9?0:Math.max(.3,1-.38*e-Math.max(0,a-1)*.07).toFixed(3);
+  el.style.zIndex=100-Math.round(a*10)}
  if(!sliderAttivo)slider.value=pos;
  const n=Math.round(Math.max(0,Math.min(CAT[cat].items.length-1,pos)));
- if(n!==mostrato){const prima=mostrato;mostrato=n;const [id,nm,t]=CAT[cat].items[n];$('#nome').textContent=nm;$('#tess').textContent=t;if(prima>=0){tic();scegli(id)}}
+ if(n!==mostrato){const prima=mostrato;mostrato=n;const [id,nm,t]=CAT[cat].items[n];$('#nome').textContent=nm;$('#tess').textContent=t;if(prima>=0){tic();if(!auto)scegli(id)}}
+ if(auto&&pos===target)auto=false;
 }
-function anima(){if(raf)return;const passo=()=>{raf=0;const d=target-pos;pos+=d*(tiraArm||sliderAttivo?.45:.16);if(Math.abs(d)<.002)pos=target;disegna();if(pos!==target)raf=requestAnimationFrame(passo)};raf=requestAnimationFrame(passo)}
-function scegli(id){clearTimeout(scegli.t);scegli.t=setTimeout(()=>{if(addosso[cat]===id)return;veste(cat,id);fruscio();flash(id?`${CAT[cat].uno}: ${byId[id].n}`:`Senza ${CAT[cat].uno.toLowerCase()}`)},140)}
+/* molla smorzata: parte piano, scorre e si ferma morbida, uguale a qualsiasi frequenza dello schermo */
+let vel=0,tPrec=0;
+function anima(){if(raf)return;tPrec=performance.now();
+ const passo=now=>{raf=0;const dt=Math.min(.05,(now-tPrec)/1000);tPrec=now;
+  if(tiraArm||sliderAttivo){const k=900,c=60;const acc=k*(target-pos)-c*vel;vel+=acc*dt;pos+=vel*dt}
+  else{const k=120,c=2*Math.sqrt(120);const acc=k*(target-pos)-c*vel;vel+=acc*dt;pos+=vel*dt}
+  if(Math.abs(target-pos)<.0015&&Math.abs(vel)<.01&&!tiraArm&&!sliderAttivo){pos=target;vel=0}
+  disegna();if(pos!==target||vel!==0||tiraArm||sliderAttivo)raf=requestAnimationFrame(passo)};
+ raf=requestAnimationFrame(passo)}
+function scegli(id){clearTimeout(scegli.t);scegli.t=setTimeout(()=>{if(addosso[cat]===id)return;veste(cat,id);fruscio();flash(id?`${CAT[cat].uno}: ${byId[id].n}`:`Senza ${CAT[cat].uno.toLowerCase()}`)},110)}
 const limita=v=>Math.max(0,Math.min(CAT[cat].items.length-1,v));
-function vai(i){if(CAT[cat].arrivo)return;target=limita(Math.round(i));anima()}
+function vai(i){if(CAT[cat].arrivo)return;auto=false;target=limita(Math.round(i));anima()}
 $('#prev').onclick=()=>vai(Math.round(target)-1);$('#next').onclick=()=>vai(Math.round(target)+1);
 slider.addEventListener('pointerdown',()=>sliderAttivo=true);
-slider.oninput=()=>{sliderAttivo=true;target=+slider.value;anima()};
+slider.oninput=()=>{sliderAttivo=true;auto=false;target=+slider.value;anima()};
 const lasciaSlider=()=>{if(!sliderAttivo)return;sliderAttivo=false;vai(target)};
 slider.addEventListener('change',lasciaSlider);addEventListener('pointerup',lasciaSlider);
 addEventListener('keydown',e=>{const r=arm.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||/input|textarea/i.test(e.target.tagName))return;if(e.key==='ArrowLeft')vai(Math.round(target)-1);if(e.key==='ArrowRight')vai(Math.round(target)+1)});
 let mosso=false;
-arm.addEventListener('pointerdown',e=>{if(CAT[cat].arrivo)return;tiraArm={x:e.clientX,p:target};mosso=false;arm.classList.add('tira')});
+arm.addEventListener('pointerdown',e=>{if(CAT[cat].arrivo)return;auto=false;tiraArm={x:e.clientX,p:target};mosso=false;arm.classList.add('tira')});
 addEventListener('pointermove',e=>{if(!tiraArm)return;const d=e.clientX-tiraArm.x;if(Math.abs(d)>5)mosso=true;const n=CAT[cat].items.length-1;target=Math.max(-.35,Math.min(n+.35,tiraArm.p-d/(gap*2.2)));anima()});
 const lasciaArm=()=>{if(!tiraArm)return;tiraArm=null;arm.classList.remove('tira');vai(target)};
 addEventListener('pointerup',lasciaArm);arm.addEventListener('pointercancel',lasciaArm);
@@ -393,10 +414,51 @@ arm.addEventListener('click',e=>{if(mosso)return;const c=e.target.closest('.capo
 
 /* ---------- riepilogo ---------- */
 function aggiorna(){const c=ORDINE.filter(k=>addosso[k]);$('#chips').innerHTML=c.length?c.map(k=>`<span class="chip"><b>${CAT[k].uno}</b>${byId[addosso[k]].n}</span>`).join(''):'<span class="chip">Il manichino è spoglio: scegli un capo dall\'armadio</span>'}
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-function tutto(look,msg){let i=0;for(const k of Object.keys(POS))setTimeout(()=>veste(k,look[k]),i++*120);
- setTimeout(()=>{const C=CAT[cat];if(!C.arrivo){const j=C.items.findIndex(([id])=>id===addosso[cat]);mostrato=-1;target=j<0?0:j;mostrato=Math.round(pos);anima()}},560);fruscio();flash(msg)}
-$('#caso').onclick=()=>{const l={};for(const k of Object.keys(POS)){const C=CAT[k];l[k]=Math.random()<(k==='gilet'||k==='giacca'?.35:.08)?null:pick(C.lista)[0]}tutto(l,'Abbinamento a sorpresa')};
+function tutto(look,msg){clearTimeout(scegli.t);auto=true;let i=0;for(const k of Object.keys(POS))if(addosso[k]!==(look[k]||null))setTimeout(()=>veste(k,look[k]||null),i++*180);
+ setTimeout(()=>{const C=CAT[cat];if(!C.arrivo){const j=C.items.findIndex(([id])=>id===addosso[cat]);target=j<0?0:j;mostrato=Math.round(target);$('#nome').textContent=C.items[mostrato][1];$('#tess').textContent=C.items[mostrato][2];anima()}},120);fruscio();if(msg)flash(msg)}
+
+/* ---------- consigli di abbinamento: completi pensati da sarto ---------- */
+const COMPLETI=[
+ {n:'Il look della casa',camicia:'nera',pantalone:'p-antracite',gilet:'g-damasco',giacca:null,p:'Il damascato rosso accende il nero: è il capo firma di Mr. Phoenix.'},
+ {n:'Sera in velluto',camicia:'nera',pantalone:'p-grigio',gilet:null,giacca:'j-bordeaux',p:'Il velluto bordeaux sul nero, con il grigio perla che alleggerisce.'},
+ {n:'Tutto scuro',camicia:'nera',pantalone:'p-antracite',gilet:'g-fumo',giacca:'j-antracite',p:'Tono su tono, grigi e nero: elegante senza farsi notare troppo.'},
+ {n:'Tre pezzi gessato',camicia:'ox-bianco',pantalone:'p-gessato',gilet:'g-blu',giacca:'j-gessato',p:'Il classico tre pezzi: gessato blu e camicia bianca.'},
+ {n:'Bianco e pied-de-poule',camicia:'ox-bianco',pantalone:'p-antracite',gilet:null,giacca:'j-pdp',p:'La giacca a quadretti fa da protagonista, il resto resta pulito.'},
+ {n:'Damasco e bianco',camicia:'ox-bianco',pantalone:'p-antracite',gilet:'g-damasco',giacca:'j-antracite',p:'Il damascato che spunta dalla giacca antracite.'},
+ {n:'Bosco',camicia:'ox-bianco',pantalone:'p-grigio',gilet:'g-bosco',giacca:null,p:'Verde bosco e grigio perla: da giornata all\'aperto.'},
+ {n:'Ufficio leggero',camicia:'ox-cielo',pantalone:'p-blu',gilet:null,giacca:'j-pdp',p:'Azzurro e blu con il pied-de-poule: ordinato ma non rigido.'},
+ {n:'Cielo e grigio',camicia:'ox-cielo',pantalone:'p-grigio',gilet:'g-fumo',giacca:null,p:'Tinte chiare per il giorno, il gilet dà struttura.'},
+ {n:'Velluto e cielo',camicia:'ox-cielo',pantalone:'p-antracite',gilet:null,giacca:'j-bordeaux',p:'Il bordeaux caldo sopra un azzurro fresco.'},
+ {n:'Blu su blu',camicia:'ox-azzurro',pantalone:'p-grigio',gilet:'g-blu',giacca:'j-antracite',p:'Varie tonalità di blu tenute insieme dal grigio.'},
+ {n:'Azzurro semplice',camicia:'ox-azzurro',pantalone:'p-blu',gilet:'g-fumo',giacca:null,p:'Il gilet grigio fumo stacca tra due blu.'},
+ {n:'Satin da cerimonia',camicia:'sa-azzurro',pantalone:'p-gessato',gilet:null,giacca:'j-gessato',p:'La luce del satin con il gessato: per un matrimonio di giorno.'},
+ {n:'Azzurro e velluto',camicia:'sa-azzurro',pantalone:'p-grigio',gilet:null,giacca:'j-bordeaux',p:'Satin chiaro e velluto: contrasto morbido.'},
+ {n:'Notte',camicia:'sa-blu',pantalone:'p-grigio',gilet:'g-fumo',giacca:'j-bordeaux',p:'Blu notte lucido e bordeaux: da sera.'},
+ {n:'Gessato e satin blu',camicia:'sa-blu',pantalone:'p-gessato',gilet:null,giacca:'j-gessato',p:'Tutto blu, con il satin che dà luce.'},
+ {n:'Bordeaux e antracite',camicia:'po-bordeaux',pantalone:'p-antracite',gilet:'g-fumo',giacca:'j-antracite',p:'La camicia bordeaux tra grigi scuri: deciso ma sobrio.'},
+ {n:'Bordeaux in gessato',camicia:'po-bordeaux',pantalone:'p-gessato',gilet:null,giacca:'j-gessato',p:'Bordeaux e blu, l\'abbinamento che non sbaglia.'},
+ {n:'Verde salvia',camicia:'po-verde',pantalone:'p-blu',gilet:null,giacca:'j-antracite',p:'Il verde salvia sta bene con blu e grigio.'},
+ {n:'Salvia e pied-de-poule',camicia:'po-verde',pantalone:'p-grigio',gilet:'g-bosco',giacca:'j-pdp',p:'Verdi in due toni sotto una giacca a quadretti.'}
+];
+const giri={};
+function consiglia(){
+ // il capo di partenza: quello al centro dell'armadio, altrimenti la camicia addosso
+ let base=null;const C=CAT[cat];
+ if(!C.arrivo){const id=C.items[Math.round(target)][0];if(id)base=byId[id]}
+ if(!base&&addosso.camicia)base=byId[addosso.camicia];
+ const adatti=base?COMPLETI.filter(c=>c[base.k]===base.id):COMPLETI;
+ const chiave=base?base.id:'*';giri[chiave]=(giri[chiave]||0);
+ const c=adatti[giri[chiave]%adatti.length];giri[chiave]++;
+ tutto(c,null);
+ const altri=Object.keys(POS).filter(k=>c[k]&&(!base||k!==base.k)).map(k=>`${CAT[k].uno.toLowerCase()} ${byId[c[k]].n}`);
+ const ART={camicia:'la camicia',pantalone:'i pantaloni',gilet:'il gilet',giacca:'la giacca'};
+ $('#consiglio').innerHTML=`<b>${c.n}</b>${base?`Con ${ART[base.k]} <i>${base.n}</i>: `:''}${altri.join(', ')}.<br><span>${c.p}</span>${adatti.length>1?`<em>Premi di nuovo per un'altra idea (${(giri[chiave]-1)%adatti.length+1} di ${adatti.length})</em>`:''}`;
+ $('#consiglio').classList.add('on');clearTimeout(consiglia.t);consiglia.t=setTimeout(()=>$('#consiglio').classList.remove('on'),7000);
+}
+$('#consigli').onclick=consiglia;$('#consigli2').onclick=consiglia;
+$('#consiglio').onclick=()=>$('#consiglio').classList.remove('on');
+/* precarica tutte le foto, così il cambio è subito pronto */
+for(const id in MIS){const im=new Image();im.src=`capi/${id}.webp`;im.decode&&im.decode().catch(()=>{})}
 $('#firma').onclick=()=>tutto(FIRMA,'Il look della casa');
 $('#togli').onclick=()=>tutto({},'Manichino spoglio');
 const testo=()=>{const c=ORDINE.filter(k=>addosso[k]);return c.length?'Ciao Mr. Phoenix, vorrei prenotare una prova per:\n'+c.map(k=>`• ${CAT[k].uno}: ${byId[addosso[k]].n} (${byId[addosso[k]].t})`).join('\n'):'Ciao Mr. Phoenix, vorrei prenotare un appuntamento in atelier per un capo su misura.'};
