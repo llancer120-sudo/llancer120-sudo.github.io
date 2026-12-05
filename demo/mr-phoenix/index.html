@@ -158,13 +158,74 @@ dialog h3{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:32px}
 dialog pre{white-space:pre-wrap;font:inherit;font-size:15px;color:var(--crema2);margin:12px 0;background:rgba(255,255,255,.05);border-radius:12px;padding:14px}
 dialog .nota{font-size:13px;color:var(--crema2)}
 @media(prefers-reduced-motion:reduce){.capo,.strato{transition:none}}
+
+/* ---------- 1. fenice di particelle ---------- */
+.fx-hero{position:relative;height:100svh;min-height:520px;overflow:hidden;background:radial-gradient(ellipse 60% 50% at 50% 42%,#1d1630 0%,#0c0f1c 60%,#07090f 100%)}
+.fx-hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.fx-hero-txt{position:absolute;left:0;right:0;bottom:clamp(70px,12svh,130px);text-align:center;pointer-events:none;padding:0 16px}
+.fx-nome{font-size:clamp(58px,11vw,120px);line-height:.9;color:var(--crema);text-shadow:0 0 40px rgba(201,163,92,.35)}
+.fx-sub{color:var(--crema2);margin-top:8px;font-size:15px;letter-spacing:.04em}
+.fx-scorri{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--crema2);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.fx-scorri span{width:1px;height:34px;background:linear-gradient(var(--oro),transparent);animation:fxScende 1.8s ease-in-out infinite}
+@keyframes fxScende{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* ---------- 2. luci che si accendono ---------- */
+.fx-luci{position:relative;height:190svh;background:#05070d}
+.fx-luci-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
+.fx-luci canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.fx-luci-txt{position:absolute;left:clamp(16px,5vw,64px);top:clamp(80px,14svh,140px);max-width:440px;pointer-events:none;transition:opacity .8s,transform .8s}
+.fx-luci-txt.via{opacity:0;transform:translateY(-14px)}
+.fx-luci-txt h2{font-size:clamp(36px,5.4vw,62px);text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.fx-luci-txt p.lead{text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.fx-accendi{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(12,15,28,.6);backdrop-filter:blur(6px);border-color:var(--oro);color:var(--oro);transition:opacity .6s}
+.fx-accendi.via{opacity:0;pointer-events:none}
+/* ---------- 3. volo nell'atelier ---------- */
+.fx-volo{position:relative;height:280svh;background:#05070d}
+.fx-volo-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
+.fx-volo canvas{position:absolute;inset:0;width:100%;height:100%}
+.fx-volo-sticky::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(5,7,13,.75) 100%)}
+.fx-cap{position:absolute;left:0;right:0;bottom:clamp(60px,14svh,140px);text-align:center;font-family:"Cormorant Garamond",serif;font-size:clamp(30px,4.6vw,56px);line-height:1.05;padding:0 18px;opacity:0;transform:translateY(18px);text-shadow:0 2px 30px rgba(0,0,0,.75);pointer-events:none;z-index:2}
+.fx-cap em{color:var(--oro)}
+.fx-cap small{display:block;font-family:Jost,sans-serif;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--oro);margin-bottom:8px}
+.fx-fine{position:absolute;inset:0;background:var(--notte);opacity:0;pointer-events:none;z-index:3}
 </style>
 </head>
 <body>
 <header>
-  <a class="brand" href="#atelier"><img src="img/logo.jpg" alt=""><span class="script">Mr. Phoenix</span></a>
-  <nav><button class="audio" id="audio" aria-pressed="true">♪ Suono sì</button><a href="#lavori">Lavori</a><a href="#invito">Regala</a><a class="cta-mini" href="#contatti">Prenota</a></nav>
+  <a class="brand" href="#fenice"><img src="img/logo.jpg" alt=""><span class="script">Mr. Phoenix</span></a>
+  <nav><button class="audio" id="audio" aria-pressed="true">♪ Suono sì</button><a href="#atelier">Armadio</a><a href="#lavori">Lavori</a><a href="#invito">Regala</a><a class="cta-mini" href="#contatti">Prenota</a></nav>
 </header>
+
+<section id="fenice" class="fx-hero" aria-label="Mr. Phoenix, sartoria su misura">
+  <canvas id="fxFenice" aria-hidden="true"></canvas>
+  <div class="fx-hero-txt">
+    <p class="kicker">Sartoria su misura · Gussago</p>
+    <div class="script fx-nome">Mr. Phoenix</div>
+    <p class="fx-sub">Passa il dito sulla fenice. Poi scorri ed entra in atelier.</p>
+  </div>
+  <div class="fx-scorri">Scorri<span></span></div>
+</section>
+
+<section id="luci" class="fx-luci" aria-label="L'atelier: accendi le luci">
+  <div class="fx-luci-sticky">
+    <canvas id="fxLuci" aria-hidden="true"></canvas>
+    <div class="fx-luci-txt" id="luciTxt">
+      <p class="kicker">L'atelier è chiuso</p>
+      <h2>Passa il dito.<br><em>Accendi le luci.</em></h2>
+      <p class="lead">Oppure continua a scorrere: si accendono da sole.</p>
+    </div>
+    <button class="btn fx-accendi" id="accendi">✦ Accendi tutto</button>
+  </div>
+</section>
+
+<section id="volo" class="fx-volo" aria-label="Entra nell'atelier">
+  <div class="fx-volo-sticky">
+    <canvas id="fxVolo" aria-hidden="true"></canvas>
+    <div class="fx-cap" data-a=".02" data-b=".3"><small>Benvenuto</small>Ogni abito <em>nasce qui.</em></div>
+    <div class="fx-cap" data-a=".34" data-b=".62"><small>Su misura</small>Misure prese a mano,<br><em>sul tuo corpo.</em></div>
+    <div class="fx-cap" data-a=".66" data-b=".9"><small>Adesso tocca a te</small>Scegli dall'armadio.<br><em>Il manichino si veste.</em></div>
+    <div class="fx-fine" id="voloFine"></div>
+  </div>
+</section>
 
 <section id="atelier">
   <div class="at-head"><h1>Il tuo abito, <em>su misura.</em></h1><p>Sfoglia l'armadio: il manichino si veste mentre scegli.</p></div>
@@ -271,7 +332,7 @@ dialog .nota{font-size:13px;color:var(--crema2)}
     <a class="btn" href="#atelier">Torna all'armadio</a>
   </div>
 </section>
-<footer>Demo preparata da Mila Studio per Mr. Phoenix · foto dei lavori da @mrphoenix_official · le foto dei capi nell'armadio sono generate con l'AI per la demo</footer>
+<footer>Demo preparata da Mila Studio per Mr. Phoenix · foto dei lavori da @mrphoenix_official · l'atelier e i capi nell'armadio sono anteprime generate per la demo: nel sito vero diventano il render 3D dell'atelier</footer>
 
 <dialog id="dlg">
   <h3>La tua prova</h3>
@@ -480,5 +541,6 @@ new ResizeObserver(()=>{adatta();misure();disegna()}).observe(stage);
 new ResizeObserver(()=>{misure();disegna()}).observe(arm);
 })();
 </script>
+<script src="fx.js" defer></script>
 </body>
 </html>
