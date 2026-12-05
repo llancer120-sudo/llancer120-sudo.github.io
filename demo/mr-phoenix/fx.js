@@ -36,7 +36,7 @@ function riempi(iw, ih, W, H, fx, fy) {
 function prepara(c) {
   const W = c.clientWidth, H = c.clientHeight;
   if (c.width !== Math.round(W * DPR) || c.height !== Math.round(H * DPR)) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
-  const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return { x, W, H };
+  const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); x.imageSmoothingQuality = 'high'; return { x, W, H };
 }
 function avanzamento(sez) { // 0 quando la sezione arriva in cima, 1 quando sta per uscire
   const r = sez.getBoundingClientRect(); const corsa = r.height - innerHeight;
@@ -202,7 +202,7 @@ const volo = (() => {
   let acceso = null, quale = '', fotogrammi = [];
   async function immagini() {
     const k = tel() ? 'tel' : 'desk'; if (k === quale) return; quale = k;
-    acceso = await foto('luci');
+    acceso = await foto('volo'); // foto in 4K: lo zoom resta nitido
     if (VOLO_FOTOGRAMMI > 0) {
       fotogrammi = new Array(VOLO_FOTOGRAMMI).fill(null);
       for (let i = 0; i < VOLO_FOTOGRAMMI; i++) carica(`img/volo/${k}/${String(i + 1).padStart(3, '0')}.webp`).then(im => { fotogrammi[i] = im; });
@@ -222,7 +222,8 @@ const volo = (() => {
       if (f) { const g = riempi(f.width, f.height, W, H, .5, .5); x.drawImage(f, g.x, g.y, g.w, g.h); fatto = true; }
     }
     if (!fatto) { // anteprima: la camera avanza verso il manichino
-      const e = liscio(q * 1.05), zoom = 1 + 1.6 * e;
+      // zoom fermato dove la foto 4K ha ancora pixel veri (telefono più stretto: meno zoom)
+      const e = liscio(q * 1.05), zoom = 1 + (quale === 'tel' ? .45 : .75) * e;
       const base = riempi(acceso.width, acceso.height, W, H, pt.manichino[0], .5);
       const [fu, fv] = pt.petto;
       const da = [base.x + fu * base.w, base.y + fv * base.h], a = [W / 2, H * .42];
