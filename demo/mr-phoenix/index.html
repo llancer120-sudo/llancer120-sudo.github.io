@@ -58,9 +58,13 @@ header nav a:hover{opacity:1;color:var(--oro)}
 
 .stage{position:relative;border-radius:18px;background:radial-gradient(ellipse 80% 50% at 50% 30%,#283050 0%,#121729 75%);border:1px solid var(--linea);overflow:hidden}
 .stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 25% at 50% 4%,rgba(255,236,200,.16),transparent 70%);pointer-events:none}
-.tela{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);aspect-ratio:1000/1550}
+.stage{background:#141210 url(capi3d/base.webp) center/cover}
+.stage::before{background:inherit;filter:blur(22px) brightness(.55);transform:scale(1.15)}
+.tela{position:absolute;left:50%;top:0;transform:translateX(-50%);aspect-ratio:570/1050;box-shadow:0 0 60px 30px rgba(0,0,0,.35)}
+@media(max-width:700px){.at-main{grid-template-columns:55% minmax(0,1fr);height:clamp(380px,60svh,500px)}}
 .tela>*{position:absolute}
-.strato{opacity:0;transform:translate3d(0,-1.6%,0) scale(1.015);transform-origin:50% 0;transition:opacity .7s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));pointer-events:none;will-change:opacity,transform}
+.tela .fondo{inset:0;width:100%;height:100%;display:block}
+.strato{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .6s cubic-bezier(.4,0,.2,1);pointer-events:none;will-change:opacity}
 .strato.su{opacity:1;transform:none}
 .consiglio{position:absolute;left:8px;right:8px;bottom:8px;z-index:20;background:rgba(12,15,28,.92);border:1px solid var(--oro);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--crema);opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s;pointer-events:none}
 .consiglio.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
@@ -221,8 +225,8 @@ dialog .nota{font-size:13px;color:var(--crema2)}
   <div class="at-main">
     <div class="stage" id="stage">
       <div class="tela" id="tela">
-        <div class="asta"></div><div class="piede"></div>
-        <svg class="corpo" viewBox="0 0 1000 1550" aria-hidden="true">
+        <img class="fondo" src="capi3d/base.webp" alt="Manichino da sarto nell'atelier">
+        <svg class="corpo" hidden viewBox="0 0 1000 1550" aria-hidden="true">
           <defs>
             <linearGradient id="avorio" x1="0" x2="1"><stop offset="0" stop-color="#9c8f7b"/><stop offset=".32" stop-color="#e9e0d1"/><stop offset=".5" stop-color="#f3ece0"/><stop offset=".72" stop-color="#ddd2c1"/><stop offset="1" stop-color="#94877350"/></linearGradient>
             <linearGradient id="avorioV" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
@@ -347,11 +351,13 @@ const CAT={
  camicia:{nome:'Camicie',uno:'Camicia',lista:[['ox-bianco','Oxford Bianco','Oxford'],['ox-cielo','Oxford Cielo','Oxford'],['ox-azzurro','Oxford Azzurro','Oxford'],['sa-azzurro','Azzurro Satin','Satin'],['sa-blu','Blu Satin','Satin'],['po-bordeaux','Popelin Bordeaux','Popelin'],['po-verde','Popelin Verde','Popelin'],['nera','Nera','Satin']]},
  pantalone:{nome:'Pantaloni',uno:'Pantaloni',lista:[['p-antracite','Antracite','Lana'],['p-blu','Blu notte','Lana'],['p-grigio','Grigio perla','Lana'],['p-gessato','Gessato blu','Lana gessata']]},
  gilet:{nome:'Gilet',uno:'Gilet',lista:[['g-damasco','Damasco rosso','Jacquard damascato'],['g-blu','Blu notte','Lana'],['g-fumo','Grigio fumo','Lana'],['g-bosco','Verde bosco','Lana']]},
- giacca:{nome:'Giacche',uno:'Giacca',lista:[['j-gessato','Gessato blu','Lana gessata'],['j-pdp','Pied-de-poule','Lana'],['j-antracite','Antracite','Lana'],['j-bordeaux','Velluto bordeaux','Velluto']]},
- cravatta:{nome:'Cravatte',uno:'Cravatta',arrivo:true,lista:[]},
- calze:{nome:'Calze',uno:'Calze',arrivo:true,lista:[]},
- scarpe:{nome:'Scarpe',uno:'Scarpe',arrivo:true,lista:[]}
+ giacca:{nome:'Giacche',uno:'Giacca',lista:[['j-gessato','Gessato blu','Lana gessata'],['j-pdp','Pied-de-poule','Lana'],['j-antracite','Antracite','Lana'],['j-bordeaux','Velluto bordeaux','Velluto']]}
 };
+/* capi fotografati sul manichino vero dell'atelier (strati della stessa foto): capi3d/<id>.webp
+   per l'armadio: capi3d/a-<id>.webp. Se un capo non c'è ancora, si usa la foto vecchia in capi/ */
+const NUOVI=new Set(window.CAPI3D||[]);
+const fotoCapo=id=>NUOVI.has(id)?`capi3d/${id}.webp`:`capi/${id}.webp`;
+const fotoArmadio=id=>NUOVI.has(id)?`capi3d/a-${id}.webp`:`capi/${id}.webp`;
 const ORDINE=Object.keys(CAT);
 for(const k of ORDINE)CAT[k].items=[[null,'Senza','niente '+CAT[k].uno.toLowerCase()]].concat(CAT[k].lista);
 const byId={};for(const k of ORDINE)for(const [id,n,t] of CAT[k].lista)byId[id]={id,n,t,k};
@@ -375,13 +381,13 @@ $('#audio').onclick=()=>{suono=!suono;$('#audio').textContent=suono?'♪ Suono s
 
 /* ---------- manichino: ogni strato ha due foto che si danno il cambio sfumando ---------- */
 const tela=$('#tela'),stage=$('#stage');
-function adatta(){const h=stage.clientHeight*.96,w=stage.clientWidth;const tw=Math.min(h*1000/1550,w/.52);tela.style.width=tw+'px';tela.style.height=tw*1550/1000+'px'}
+function adatta(){const h=stage.clientHeight,w=stage.clientWidth;const tw=Math.min(h*570/1050,w*(w<400?1.2:1));tela.style.width=tw+'px';tela.style.height=tw*1050/570+'px';tela.style.top=(h-tw*1050/570)+'px'}
 const strati={};
 for(const k of Object.keys(POS)){const L={cur:null};for(const ab of ['a','b']){const im=document.createElement('img');im.className='strato';im.alt='';im.style.zIndex=Z[k];tela.appendChild(im);L[ab]=im}strati[k]=L}
-let addosso={camicia:'nera',pantalone:'p-antracite',gilet:'g-damasco',giacca:null,cravatta:null,calze:null,scarpe:null};
+let addosso={camicia:'nera',pantalone:'p-antracite',gilet:'g-damasco',giacca:null};
 const FIRMA={...addosso};
 function clipCamicia(im){
- const id=im.dataset.id;if(!id)return;
+ const id=im.dataset.id;if(!id)return;if(NUOVI.has(id)){im.style.clipPath='none';return}
  if(!addosso.pantalone){im.style.clipPath='none';return}
  const [x,y,w]=POS.camicia,m=MIS[id],h=w*m[1]/m[0];
  const c=((VITA-y)/h*100).toFixed(1),sx=(m[2]*100+.6).toFixed(1),dx=(m[3]*100-.6).toFixed(1);
@@ -394,8 +400,8 @@ function veste(k,id){
  if(!id){if(L.cur)L[L.cur].classList.remove('su');L.cur=null;return}
  const nx=L.cur==='a'?'b':'a',im=L[nx];
  const [x,y,w]=POS[k];
- im.dataset.id=id;im.src=`capi/${id}.webp`;
- Object.assign(im.style,{left:(x-w/2)/10+'%',top:y/15.5+'%',width:w/10+'%',zIndex:Z[k]+.5});
+ im.dataset.id=id;im.src=fotoCapo(id);
+ if(NUOVI.has(id))Object.assign(im.style,{left:0,top:0,width:'100%',height:'100%',zIndex:Z[k]+.5});else Object.assign(im.style,{left:(x-w/2)/10+'%',top:y/15.5+'%',width:w/10+'%',height:'auto',zIndex:Z[k]+.5});
  if(k==='camicia')clipCamicia(im);
  const mostra=()=>{if(addosso[k]!==id||im.dataset.id!==id)return;
   requestAnimationFrame(()=>{im.classList.add('su');if(L.cur&&L.cur!==nx){const old=L[L.cur];old.style.zIndex=Z[k];old.classList.remove('su')}L.cur=nx})};
@@ -412,13 +418,13 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)r
 /* ---------- armadio: posizione continua, segue il dito e si ferma morbida ---------- */
 const arm=$('#armadio'),slider=$('#slider');
 let auto=false,pos=0,target=0,raf=0,wc=100,gap=20,mostrato=-1,sliderAttivo=false,tiraArm=null;
-function misure(){const C=CAT[cat];if(C.arrivo)return;const W=arm.clientWidth,H=arm.clientHeight-46;const m=MIS[C.lista[0][0]];wc=Math.min(W*(W<300?.68:.6),H*m[0]/m[1]);gap=Math.max(18,wc*.13);
+function misure(){const C=CAT[cat];if(C.arrivo)return;const W=arm.clientWidth,H=arm.clientHeight-46;const m=NUOVI.has(C.lista[0][0])?[0.62,1]:MIS[C.lista[0][0]];wc=Math.min(W*(W<300?.68:.6),H*m[0]/m[1]);gap=Math.max(18,wc*.13);
  [...arm.children].forEach(el=>{el.style.width=wc+'px';el.style.marginLeft=(-wc/2)+'px'})}
 function renderArmadio(salta){
  const C=CAT[cat];
  if(C.arrivo){cancelAnimationFrame(raf);raf=0;arm.innerHTML=`<div class="arrivo"><b>${C.nome}</b>Le foto arrivano stasera, fatte con Blender.</div>`;slider.max=0;slider.value=0;slider.disabled=true;$('#nome').textContent=C.nome;$('#tess').textContent='in preparazione';return}
  slider.disabled=false;slider.max=C.items.length-1;
- arm.innerHTML=C.items.map(([id,n],i)=>id?`<div class="capo" data-i="${i}"><div class="gancio"></div><img src="capi/${id}.webp" alt="${n}" draggable="false"></div>`:`<div class="capo vuoto" data-i="${i}"><div class="gancio"></div><div class="stampella"></div></div>`).join('');
+ arm.innerHTML=C.items.map(([id,n],i)=>id?`<div class="capo" data-i="${i}"><div class="gancio"></div><img src="${fotoArmadio(id)}" alt="${n}" draggable="false"></div>`:`<div class="capo vuoto" data-i="${i}"><div class="gancio"></div><div class="stampella"></div></div>`).join('');
  const cur=C.items.findIndex(([id])=>id===addosso[cat]);target=cur<0?0:cur;
  if(salta){pos=target;vel=0}mostrato=-1;misure();disegna();anima();
 }
@@ -507,7 +513,7 @@ function consiglia(){
 $('#consigli').onclick=consiglia;$('#consigli2').onclick=consiglia;
 $('#consiglio').onclick=()=>$('#consiglio').classList.remove('on');
 /* precarica tutte le foto, così il cambio è subito pronto */
-for(const id in MIS){const im=new Image();im.src=`capi/${id}.webp`;im.decode&&im.decode().catch(()=>{})}
+for(const id in MIS){const im=new Image();im.src=fotoCapo(id);im.decode&&im.decode().catch(()=>{})}
 $('#firma').onclick=()=>tutto(FIRMA,'Il look della casa');
 $('#togli').onclick=()=>tutto({},'Manichino spoglio');
 const testo=()=>{const c=ORDINE.filter(k=>addosso[k]);return c.length?'Ciao Mr. Phoenix, vorrei prenotare una prova per:\n'+c.map(k=>`• ${CAT[k].uno}: ${byId[addosso[k]].n} (${byId[addosso[k]].t})`).join('\n'):'Ciao Mr. Phoenix, vorrei prenotare un appuntamento in atelier per un capo su misura.'};
