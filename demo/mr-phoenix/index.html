@@ -226,24 +226,6 @@ dialog .nota{font-size:13px;color:var(--crema2)}
     <div class="stage" id="stage">
       <div class="tela" id="tela">
         <img class="fondo" src="capi3d/base.webp" alt="Manichino da sarto nell'atelier">
-        <svg class="corpo" hidden viewBox="0 0 1000 1550" aria-hidden="true">
-          <defs>
-            <linearGradient id="avorio" x1="0" x2="1"><stop offset="0" stop-color="#9c8f7b"/><stop offset=".32" stop-color="#e9e0d1"/><stop offset=".5" stop-color="#f3ece0"/><stop offset=".72" stop-color="#ddd2c1"/><stop offset="1" stop-color="#94877350"/></linearGradient>
-            <linearGradient id="avorioV" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
-          </defs>
-          <defs><g id="manichino">
-            <path d="M372,820 C366,920 380,1060 396,1200 C404,1300 408,1372 410,1420 L460,1420 C464,1320 470,1160 478,1010 C482,930 484,870 486,826 Z"/>
-            <path d="M628,820 C634,920 620,1060 604,1200 C596,1300 592,1372 590,1420 L540,1420 C536,1320 530,1160 522,1010 C518,930 516,870 514,826 Z"/>
-            <path d="M470,184 C444,195 410,202 392,218 C376,232 372,258 372,286 C360,340 360,400 372,460 C384,530 388,580 384,612 C370,670 356,730 356,790 C356,812 362,828 372,838 C420,848 470,842 500,820 C530,842 580,848 628,838 C638,828 644,812 644,790 C644,730 630,670 616,612 C612,580 616,530 628,460 C640,400 640,340 628,286 C628,258 624,232 608,218 C590,202 556,195 530,184 Z"/>
-            <path d="M472,190 C474,160 472,136 468,118 C488,110 512,110 532,118 C528,136 526,160 528,190 Z"/>
-            <ellipse cx="439" cy="1428" rx="40" ry="13"/><ellipse cx="561" cy="1428" rx="40" ry="13"/>
-          </g></defs>
-          <use href="#manichino" fill="url(#avorio)"/>
-          <use href="#manichino" fill="url(#avorioV)"/>
-          <ellipse cx="500" cy="117" rx="32" ry="8" fill="#d8cdbb"/>
-          <ellipse cx="376" cy="254" rx="9" ry="30" fill="#b9ad99"/><ellipse cx="624" cy="254" rx="9" ry="30" fill="#b9ad99"/>
-          <path d="M500,200 L500,600" stroke="rgba(0,0,0,.08)" stroke-width="2"/>
-        </svg>
       </div>
       <div class="flash" id="flash"></div>
       <div class="consiglio" id="consiglio" role="status"></div>
@@ -263,7 +245,7 @@ dialog .nota{font-size:13px;color:var(--crema2)}
     <div class="azioni">
       <button class="btn oro" id="consigli">✦ Consigliami un abbinamento</button>
       <button class="btn" id="firma">Il look della casa</button>
-      <button class="btn" id="togli">Togli tutto</button>
+      <button class="btn" id="togli">Solo camicia e pantaloni</button>
       <button class="btn" id="prenota">Prenota una prova</button>
     </div>
   </div>
@@ -359,7 +341,9 @@ const NUOVI=new Set(window.CAPI3D||[]);
 const fotoCapo=id=>NUOVI.has(id)?`capi3d/${id}.webp`:`capi/${id}.webp`;
 const fotoArmadio=id=>NUOVI.has(id)?`capi3d/a-${id}.webp`:`capi/${id}.webp`;
 const ORDINE=Object.keys(CAT);
-for(const k of ORDINE)CAT[k].items=[[null,'Senza','niente '+CAT[k].uno.toLowerCase()]].concat(CAT[k].lista);
+/* camicia e pantaloni sempre addosso: il manichino non resta mai nudo */
+const SEMPRE=new Set(['camicia','pantalone']);
+for(const k of ORDINE)CAT[k].items=(SEMPRE.has(k)?[]:[[null,'Senza','niente '+CAT[k].uno.toLowerCase()]]).concat(CAT[k].lista);
 const byId={};for(const k of ORDINE)for(const [id,n,t] of CAT[k].lista)byId[id]={id,n,t,k};
 
 /* posizione dei capi sul manichino, su una tela di 1000 x 1550 */
@@ -469,7 +453,7 @@ arm.addEventListener('click',e=>{if(mosso)return;const c=e.target.closest('.capo
 
 /* ---------- riepilogo ---------- */
 function aggiorna(){const c=ORDINE.filter(k=>addosso[k]);$('#chips').innerHTML=c.length?c.map(k=>`<span class="chip"><b>${CAT[k].uno}</b>${byId[addosso[k]].n}</span>`).join(''):'<span class="chip">Il manichino è spoglio: scegli un capo dall\'armadio</span>'}
-function tutto(look,msg){clearTimeout(scegli.t);auto=true;let i=0;for(const k of Object.keys(POS))if(addosso[k]!==(look[k]||null))setTimeout(()=>veste(k,look[k]||null),i++*180);
+function tutto(look,msg){look={camicia:addosso.camicia||'ox-bianco',pantalone:addosso.pantalone||'p-antracite',...look};clearTimeout(scegli.t);auto=true;let i=0;for(const k of Object.keys(POS))if(addosso[k]!==(look[k]||null))setTimeout(()=>veste(k,look[k]||null),i++*180);
  setTimeout(()=>{const C=CAT[cat];if(!C.arrivo){const j=C.items.findIndex(([id])=>id===addosso[cat]);target=j<0?0:j;mostrato=Math.round(target);$('#nome').textContent=C.items[mostrato][1];$('#tess').textContent=C.items[mostrato][2];anima()}},120);fruscio();if(msg)flash(msg)}
 
 /* ---------- consigli di abbinamento: completi pensati da sarto ---------- */
@@ -515,7 +499,7 @@ $('#consiglio').onclick=()=>$('#consiglio').classList.remove('on');
 /* precarica tutte le foto, così il cambio è subito pronto */
 for(const id in MIS){const im=new Image();im.src=fotoCapo(id);im.decode&&im.decode().catch(()=>{})}
 $('#firma').onclick=()=>tutto(FIRMA,'Il look della casa');
-$('#togli').onclick=()=>tutto({},'Manichino spoglio');
+$('#togli').onclick=()=>tutto({camicia:addosso.camicia,pantalone:addosso.pantalone},'Tolti gilet e giacca');
 const testo=()=>{const c=ORDINE.filter(k=>addosso[k]);return c.length?'Ciao Mr. Phoenix, vorrei prenotare una prova per:\n'+c.map(k=>`• ${CAT[k].uno}: ${byId[addosso[k]].n} (${byId[addosso[k]].t})`).join('\n'):'Ciao Mr. Phoenix, vorrei prenotare un appuntamento in atelier per un capo su misura.'};
 const dlg=$('#dlg');$('#prenota').onclick=()=>{$('#dlgTxt').textContent=testo();dlg.showModal()};$('#chiudi').onclick=()=>dlg.close();
 $('#copia').onclick=async()=>{try{await navigator.clipboard.writeText(testo());$('#copia').textContent='Copiato ✓'}catch(e){$('#copia').textContent='Selezionalo e copialo'}setTimeout(()=>$('#copia').textContent='Copia il riepilogo',2000)};
