@@ -125,6 +125,17 @@ dialog.carrello[open]{display:flex;flex-direction:column}
 .car-piede .az{margin:0 0 0 auto}
 .vedi{white-space:nowrap;padding:12px 20px;border-radius:30px;border:1px solid var(--inchiostro);font-size:14px}
 .vedi:hover{border-color:var(--oro);color:var(--oro)}
+/* dove va la firma (passo Dettagli) */
+#segni{position:absolute;inset:0;pointer-events:none}
+.segno{position:absolute;display:flex;align-items:center;gap:6px;transform:translate(-17px,-50%);white-space:nowrap;animation:entra .4s ease both}
+.segno i{width:34px;height:34px;border-radius:50%;border:1.5px solid #fff;flex:none;box-shadow:0 0 0 1.5px #a1342c,0 2px 10px rgba(0,0,0,.25)}
+.segno b{font-weight:500;font-size:12px;background:#fff;color:var(--inchiostro);padding:5px 10px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.segno.sx{flex-direction:row-reverse;transform:translate(calc(-100% + 17px),-50%)}
+@keyframes entra{from{opacity:0}to{opacity:1}}
+/* freccia per tornare indietro dal riepilogo */
+.car-testa .indietro{align-self:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--linea);display:grid;place-items:center;flex:none}
+.car-testa .indietro:hover{border-color:var(--inchiostro)}
+.car-testa .indietro svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dichiara{position:absolute;right:26px;bottom:18px;font-size:11px;color:#a49d92;max-width:300px;text-align:right}
 </style>
 </head>
@@ -166,7 +177,7 @@ dialog.carrello[open]{display:flex;flex-direction:column}
 </div>
 
 <dialog id="dlg" class="carrello">
-  <div class="car-testa"><h3>Il tuo abito su misura</h3><p class="nota">Controlla le scelte, poi prenota la prova in atelier.</p></div>
+  <div class="car-testa"><button class="indietro" id="indietro" aria-label="Torna indietro" title="Torna indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3>Il tuo abito su misura</h3><p class="nota">Controlla le scelte, poi prenota la prova in atelier.</p></div>
   <div class="car-corpo"><div class="car-foto" id="carFoto"></div><div class="car-lista" id="carLista"></div></div>
   <div class="car-piede">
     <div class="prezzo"><b>Prezzo su preventivo</b>dopo la prova in atelier, a Gussago</div>
@@ -227,7 +238,7 @@ const I={ // icone disegnate a mano, semplici
 const STILE={
  giacca:{t:'Giacca',o:[['1b','Classica 1 bottone','g1'],['2b','Classica 2 bottoni','g2'],['doppio','Doppiopetto 6 bottoni','gd'],['coreana','Collo alla coreana','gc']]},
  gilet:{t:'Gilet',o:[['no','Abito 2 pezzi','no'],['si','Abito 3 pezzi, con gilet','gi']]},
- revers:{t:'Revers',nota:'(lo cuciamo in atelier)',o:[['std','Classico','rs'],['lancia','A lancia','rl']],solo:g=>g!=='coreana'},
+ revers:{t:'Revers',nota:'(lo cuciamo in atelier)',o:[['std','Classico','rs'],['lancia','A lancia','rl']],solo:g=>g==='1b'||g==='2b'}, // il doppiopetto ha sempre il revers a lancia
  tasche:{t:'Tasche',nota:'(lo cuciamo in atelier)',o:[['pattina','Con pattina','tp'],['filetto','A filetto','tf'],['toppa','A toppa','tt']]},
  pinces:{t:'Pantalone · pinces',nota:'(lo cuciamo in atelier)',o:[['0','Senza pinces','p0'],['1','Con pinces','p1'],['2','Doppie pinces','p2']]},
  risvolto:{t:'Pantalone · fondo',nota:'',o:[['0','Senza risvolto','r0'],['1','Con risvolto','r1']]},
@@ -298,6 +309,34 @@ async function disegna(cv,modello,tileSrc,sc,lucido,filtroBottoni,fodera='#6b1f2
  cv.width=W;cv.height=H;const c=cv.getContext('2d');c.clearRect(0,0,W,H);c.drawImage(off,0,0);
 }
 const conTessuto=(cv,modello,id,filtro)=>{const t=tessuto(id);return disegna(cv,modello,`img/t-${t.id}.jpg`,t.sc,t.lucido,filtro,FODERE.find(f=>f[0]===s.fodera)[2])};
+/* La firma: dove va sulla giacca (punti misurati sulle mappe: iniziali al centro della fodera sotto il collo,
+   fenice sul polsino della manica). [x, y] in pixel del modello. */
+const FIRMA={'giacca-1b':{ini:[520,150],fen:[92,1222]},'giacca-2b':{ini:[521,133],fen:[95,1216]},
+ 'giacca-doppio':{ini:[526,126],fen:[96,1250]},'giacca-coreana':{ini:[528,60],fen:[89,1250]}};
+const FENICE=new Path2D('M20 18C14 10 8 10 3 6c3 7 8 11 15 15zM20 18c6-8 12-8 17-12-3 7-8 11-15 15zM18.4 13h3.2l.6 11h-4.4zM18 24c-4 6-2 10-6 14 6-3 7-8 8-12 1 4 2 9 8 12-4-4-2-8-6-14z');
+function firma(cv,modello){
+ const f=FIRMA[modello.replace('-lancia','')];if(!f)return;const c=cv.getContext('2d');
+ if(s.fenice){c.save();c.translate(f.fen[0]-28,f.fen[1]-28);c.scale(1.4,1.4);
+  c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=1.5;c.shadowOffsetY=1;c.fillStyle='#a1342c';c.fill(FENICE);
+  c.beginPath();c.arc(20,11,2.4,0,7);c.fill();c.shadowColor='transparent';
+  c.strokeStyle='rgba(255,190,170,.35)';c.lineWidth=.6;c.stroke(FENICE);c.restore()}
+ if(s.iniziali){c.save();c.font='italic 600 46px "Cormorant Garamond",serif';c.textAlign='center';c.textBaseline='middle';
+  c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=1.5;c.shadowOffsetY=1;c.fillStyle='#d8b56a';c.fillText(s.iniziali,f.ini[0],f.ini[1]);c.restore()}
+}
+/* nel passo Dettagli due etichette indicano dove vanno fenice e iniziali */
+function segni(){
+ const f=FIRMA['giacca-'+s.giacca],cv=$('#cvGiacca');let el=$('#segni');
+ if(!el){el=document.createElement('div');el.id='segni';$('#capoGiacca').appendChild(el)}
+ if(s.passo!=='dettagli'||!f||!cv.width){el.innerHTML='';return}
+ const p=(x,y)=>`left:${x/cv.width*100}%;top:${y/cv.height*100}%`;
+ el.innerHTML=`<span class="segno sx" style="${p(...f.fen)}"><i></i><b>Fenice ricamata sul polsino</b></span>`+
+  `<span class="segno" style="${p(...f.ini)}"><i></i><b>Iniziali nella fodera${s.iniziali?': '+s.iniziali:''}</b></span>`;
+}
+const baseGiacca=document.createElement('canvas');
+function ritocca(){ // ridisegna solo fenice e iniziali, senza rifare il tessuto
+ const cg=$('#cvGiacca');if(!baseGiacca.width)return;const c=cg.getContext('2d');
+ c.clearRect(0,0,cg.width,cg.height);c.drawImage(baseGiacca,0,0);firma(cg,'giacca-'+s.giacca);segni();
+}
 let giro=0;
 async function aggiornaCapi(){
  const g=++giro,b=BOTTONI.find(x=>x[0]===s.bottoni)[3],c=CAMICIE.find(x=>x.id===s.camicia);
@@ -308,6 +347,8 @@ async function aggiornaCapi(){
   disegna($('#cvCam'),s.collo==='classico'?'camicia':'camicia-'+s.collo,`img/c-${c.id}.jpg`,c.sc,c.lucido,'none'),
  ]);
  if(g!==giro)return;
+ const cg=$('#cvGiacca');baseGiacca.width=cg.width;baseGiacca.height=cg.height;baseGiacca.getContext('2d').drawImage(cg,0,0);
+ ritocca();
  $('#capoGilet').classList.toggle('via',s.gilet!=='si');
  $('#lato').classList.toggle('solo',s.gilet!=='si');
  evidenzia();riepilogo();
@@ -357,19 +398,20 @@ $('#opzioni').addEventListener('click',e=>{
   pannello();aggiornaCapi();return}
  if(t.dataset.c){s.camicia=t.dataset.c;pannello();aggiornaCapi();return}
  if(t.dataset.k){
-  s[t.dataset.k]=t.dataset.v;
-  if(t.dataset.k==='giacca'&&t.dataset.v==='coreana')s.revers='std';
+  const prima=s.giacca;s[t.dataset.k]=t.dataset.v;
+  if(t.dataset.k==='giacca'){ // doppiopetto: sempre a lancia; coreana: niente revers; uscendo dal doppiopetto si torna al classico
+   if(s.giacca==='doppio')s.revers='lancia';else if(s.giacca==='coreana'||prima==='doppio')s.revers='std'}
   if(t.dataset.k==='gilet'&&t.dataset.v==='si'&&s.per!=='gilet')s.tes.gilet=s.tes.giacca; // il gilet nasce col tessuto della giacca
   if(t.dataset.k==='gilet'&&t.dataset.v==='no'&&s.per==='gilet')s.per='abito';
   pannello();aggiornaCapi();return}
  if(t.dataset.b){s.bottoni=t.dataset.b;pannello();aggiornaCapi();return}
  if(t.dataset.fo){s.fodera=t.dataset.fo;pannello();aggiornaCapi();return}
- if(t.id==='fen'){s.fenice=!s.fenice;pannello();riepilogo();return}
+ if(t.id==='fen'){s.fenice=!s.fenice;pannello();riepilogo();ritocca();return}
 });
-$('#opzioni').addEventListener('input',e=>{if(e.target.id==='ini'){s.iniziali=e.target.value.toUpperCase().replace(/[^A-Z.]/g,'');riepilogo()}});
+$('#opzioni').addEventListener('input',e=>{if(e.target.id==='ini'){s.iniziali=e.target.value.toUpperCase().replace(/[^A-Z.]/g,'');riepilogo();ritocca()}});
 $('#passi').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vai(b.dataset.p)});
 const ORDINE=['tessuto','stile','camicia','dettagli'];
-function vai(p){s.passo=p;document.querySelectorAll('#passi button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#avanti').textContent=p==='dettagli'?'Vedi il riepilogo':'Avanti';pannello()}
+function vai(p){s.passo=p;document.querySelectorAll('#passi button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#avanti').textContent=p==='dettagli'?'Vedi il riepilogo':'Avanti';pannello();segni()}
 /* ---------------- riepilogo ---------------- */
 const nome=(k,v)=>STILE[k].o.find(o=>o[0]===v)[1];
 const unico=()=>s.tes.giacca===s.tes.pantalone&&(s.gilet!=='si'||s.tes.gilet===s.tes.giacca);
@@ -416,7 +458,7 @@ $('#avanti').onclick=()=>{
  apriResoconto();
 };
 $('#vedi').onclick=apriResoconto;
-$('#chiudi').onclick=()=>$('#dlg').close();
+$('#chiudi').onclick=$('#indietro').onclick=()=>$('#dlg').close();
 $('#copia').onclick=async()=>{try{await navigator.clipboard.writeText($('#dlgTxt').textContent);$('#copia').textContent='Copiato ✓'}catch(e){$('#copia').textContent='Selezionalo e copialo'}setTimeout(()=>$('#copia').textContent='Copia il riepilogo',2000)};
 /* precarica tessuti e modelli, così il cambio è immediato */
 TESSUTI.forEach(t=>img(`img/t-${t.id}.jpg`));CAMICIE.forEach(c=>img(`img/c-${c.id}.jpg`));
