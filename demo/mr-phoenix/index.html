@@ -2,523 +2,329 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mr. Phoenix · Sartoria</title>
-<meta name="description" content="Abiti sartoriali fatti a mano a Gussago (BS): giacca, pantalone, gilet e camicia. Scegli dall'armadio e vesti il manichino.">
-<meta property="og:title" content="Mr. Phoenix · L'armadio">
-<meta property="og:description" content="Abiti sartoriali fatti a mano. Scegli dall'armadio e vesti il manichino.">
-<meta property="og:image" content="https://llancer120-sudo.github.io/demo/mr-phoenix/img/gilet-damasco-1.jpg">
-<meta name="theme-color" content="#0c0f1c">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crea il tuo abito · Mr. Phoenix</title>
+<meta name="description" content="Configura il tuo abito su misura Mr. Phoenix: scegli tessuto, stile e dettagli, poi prenota la prova in atelier a Gussago.">
 <link rel="icon" href="img/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
-:root{--notte:#0c0f1c;--notte2:#141a2e;--crema:#f1ebe0;--crema2:#bfb6a6;--oro:#c9a35c;--linea:rgba(241,235,224,.14)}
+:root{--carta:#f6f3ee;--palco:#ece7df;--inchiostro:#1d1b19;--grigio:#7a746c;--linea:#ddd6cb;--oro:#b38a45;--oro2:#c9a35c;--notte:#0c0f1c}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--notte);color:var(--crema);font:300 17px/1.6 Jost,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-img{display:block;max-width:100%}
+html,body{height:100%}
+body{font:300 15px/1.5 Jost,system-ui,sans-serif;color:var(--inchiostro);background:var(--carta);-webkit-font-smoothing:antialiased;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-a{color:inherit}
-.script{font-family:"Pinyon Script",cursive;font-weight:400}
-
-header{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:10px clamp(14px,4vw,48px);background:linear-gradient(var(--notte) 60%,rgba(12,15,28,0))}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand img{width:36px;height:36px;border-radius:50%;filter:invert(1) brightness(1.1)}
-.brand span{font-size:28px;line-height:1}
-header nav{display:flex;gap:20px;align-items:center;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-header nav>*{white-space:nowrap}
-header nav a{text-decoration:none;opacity:.75}
-header nav a:hover{opacity:1;color:var(--oro)}
-.cta-mini{border:1px solid var(--oro);color:var(--oro)!important;padding:6px 14px;border-radius:30px;opacity:1!important}
-.audio{border:1px solid var(--linea);border-radius:30px;padding:5px 12px;font-size:12px;letter-spacing:.08em;text-transform:none;opacity:.85}
-@media(max-width:720px){header nav a:not(.cta-mini){display:none}header nav{gap:8px}.brand span{font-size:24px}}
-
-/* ---------- atelier: manichino accanto all'armadio ---------- */
-#atelier{padding:64px clamp(12px,3vw,48px) 30px;background:radial-gradient(ellipse 70% 55% at 30% 35%,#1c2440 0%,var(--notte) 70%)}
-.at-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 10px}
-.at-head h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(24px,3.2vw,38px);line-height:1.05}
-.at-head h1 em{color:var(--oro)}
-.at-head p{font-size:13px;color:var(--crema2);letter-spacing:.04em}
-.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:10px}
-@media(max-width:700px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}
-.tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:7px 4px;border-radius:14px;border:1px solid rgba(241,235,224,.22);background:rgba(255,255,255,.04);font-size:13px;letter-spacing:.02em;transition:background .25s,border-color .25s,color .25s}
-.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
-.tab:hover{border-color:var(--oro)}
-.tab.on{background:var(--oro);color:#1a1408;border-color:var(--oro);font-weight:500}
-.tab .stato{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--oro)}
-.tab.on .stato{background:#1a1408}
-.tab .stato.vuoto{background:transparent;border:1px solid rgba(241,235,224,.35)}
-.tab small{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.08em;text-transform:uppercase;background:var(--notte);color:var(--oro);padding:0 5px;border-radius:6px;white-space:nowrap}
-.at-main{display:grid;grid-template-columns:44% minmax(0,1fr);gap:clamp(8px,2vw,28px);height:clamp(470px,calc(100svh - 220px),820px)}
-@media(max-width:700px){.at-main{height:clamp(430px,calc(100svh - 250px),760px)}.at-head p{display:none}.at-head{margin:2px 0 8px}}
-@media(min-width:960px){.at-main{grid-template-columns:minmax(300px,38%) minmax(0,1fr)}}
-.at-main>*{min-width:0;min-height:0}
-
-.stage{position:relative;border-radius:18px;background:radial-gradient(ellipse 80% 50% at 50% 30%,#283050 0%,#121729 75%);border:1px solid var(--linea);overflow:hidden}
-.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 25% at 50% 4%,rgba(255,236,200,.16),transparent 70%);pointer-events:none}
-.stage{background:#141210 url(capi3d/base.webp) center/cover}
-.stage::before{background:inherit;filter:blur(22px) brightness(.55);transform:scale(1.15)}
-.tela{position:absolute;left:50%;top:0;transform:translateX(-50%);aspect-ratio:570/1050;box-shadow:0 0 60px 30px rgba(0,0,0,.35)}
-@media(max-width:700px){.at-main{grid-template-columns:55% minmax(0,1fr);height:clamp(380px,60svh,500px)}}
-.tela>*{position:absolute}
-.tela .fondo{inset:0;width:100%;height:100%;display:block}
-.strato{left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .6s cubic-bezier(.4,0,.2,1);pointer-events:none;will-change:opacity}
-.strato.su{opacity:1;transform:none}
-.consiglio{position:absolute;left:8px;right:8px;bottom:8px;z-index:20;background:rgba(12,15,28,.92);border:1px solid var(--oro);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--crema);opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s;pointer-events:none}
-.consiglio.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
-@media(max-width:700px){.consiglio{font-size:12px;padding:8px 10px;line-height:1.35}.consiglio b{font-size:17px}}
-.consiglio b{display:block;font-family:"Cormorant Garamond",serif;font-weight:500;font-size:19px;color:var(--oro);margin-bottom:2px}
-.consiglio i{font-style:normal;color:var(--oro)}
-.consiglio span{color:var(--crema2)}
-.consiglio em{display:block;font-style:normal;font-size:11px;letter-spacing:.06em;color:var(--crema2);margin-top:4px;opacity:.8}
-.abbina{margin-top:6px;padding:6px 14px;border-radius:30px;border:1px solid var(--oro);color:var(--oro);font-size:13px;letter-spacing:.03em}
-.abbina:hover{background:var(--oro);color:#1a1408}
-.corpo{left:0;top:0;width:100%;height:100%;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45))}
-.asta{left:49.3%;top:91%;width:1.4%;height:6.4%;background:linear-gradient(90deg,#7c5f2c,#e0bf7a,#7c5f2c)}
-.piede{left:36%;top:96.6%;width:28%;height:2.8%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#6a4a2e,#2b1b10 70%);box-shadow:0 8px 18px rgba(0,0,0,.6)}
-.flash{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(12,15,28,.88);border:1px solid var(--oro);padding:6px 14px;border-radius:30px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:5;max-width:94%;overflow:hidden;text-overflow:ellipsis}
-.flash.on{opacity:1}
-
-/* armadio */
-.lato{display:flex;flex-direction:column;min-height:0}
-.armadio{position:relative;flex:1;min-height:0;border-radius:14px 14px 6px 6px;overflow:hidden;perspective:900px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
- background:
-  linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 9%,rgba(0,0,0,0) 91%,rgba(0,0,0,.55)),
-  linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0) 18%,rgba(0,0,0,0) 80%,rgba(0,0,0,.45)),
-  repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,rgba(0,0,0,.03) 2px 7px,rgba(255,255,255,.01) 7px 13px),
-  linear-gradient(90deg,#24170f,#3a2618 50%,#24170f);
- box-shadow:inset 0 0 0 10px #1a110a,inset 0 0 40px rgba(0,0,0,.7)}
-.armadio.tira{cursor:grabbing}
-.armadio::before{content:"";position:absolute;left:10px;right:10px;top:22px;height:7px;border-radius:4px;background:linear-gradient(#f0d38f,#a17b38 60%,#6d5023);box-shadow:0 3px 8px rgba(0,0,0,.6);z-index:60}
-.armadio::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none;z-index:61}
-.capo{position:absolute;top:30px;left:50%;height:calc(100% - 46px);transform-style:preserve-3d;will-change:transform}
-.capo.vuoto .stampella::after{content:"Senza";position:absolute;top:26px;left:50%;transform:translateX(-50%);font-family:"Cormorant Garamond",serif;font-size:18px;color:var(--crema2);white-space:nowrap}
-.capo img{width:100%;height:100%;object-fit:contain;object-position:50% 0;pointer-events:none;filter:drop-shadow(0 12px 16px rgba(0,0,0,.55))}
-.capo .gancio{position:absolute;left:50%;top:-16px;width:16px;height:20px;margin-left:-8px;border:2.5px solid #cbbf9f;border-bottom:0;border-right-color:transparent;border-radius:10px 10px 0 0}
-.capo.vuoto .stampella{position:absolute;left:15%;right:15%;top:6px;height:10px;border-radius:8px 8px 3px 3px;background:linear-gradient(#a8784a,#6b4527);box-shadow:0 4px 8px rgba(0,0,0,.5)}
-.arrivo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--crema2);font-size:15px}
-.arrivo b{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:26px;color:var(--crema);display:block;margin-bottom:6px}
-.info{text-align:center;padding:10px 4px 4px}
-.info .nome{font-family:"Cormorant Garamond",serif;font-size:clamp(22px,3vw,32px);line-height:1.05}
-.info .tess{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--oro);margin-top:3px}
-.ctrl{display:flex;align-items:center;gap:10px;padding:8px 2px 2px}
-.freccia{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--crema2);font-size:20px;line-height:1;display:grid;place-items:center}
-.freccia:hover{border-color:var(--oro);color:var(--oro)}
-input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:30px;background:transparent}
-input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,#e3c27c,#8c6c33);border-radius:3px}
-input[type=range]::-moz-range-track{height:3px;background:linear-gradient(90deg,#e3c27c,#8c6c33)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;background:var(--crema);border:3px solid var(--oro);box-shadow:0 2px 6px rgba(0,0,0,.5)}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--crema);border:3px solid var(--oro)}
-
-.riepilogo{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:5px 12px;border-radius:30px;background:rgba(255,255,255,.06);font-size:13px}
-.chip b{font-weight:400;color:var(--oro);font-size:11px;text-transform:uppercase;letter-spacing:.1em;margin-right:5px}
-.chip b::after{content:" "}
-.azioni{display:flex;gap:8px;flex-wrap:wrap}
-.btn{padding:11px 20px;border-radius:40px;border:1px solid var(--crema2);font-size:14px;letter-spacing:.04em;text-decoration:none}
-.btn:hover{border-color:var(--crema)}
-.btn.oro{background:var(--oro);border-color:var(--oro);color:#1a1408;font-weight:500}
-
-/* sezioni */
-section.s{padding:clamp(70px,10vw,120px) clamp(16px,5vw,64px)}
-.kicker{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--oro);margin-bottom:10px}
-h2{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(38px,6vw,68px);line-height:1.02}
-h2 em{color:var(--oro)}
-.lead{max-width:560px;color:var(--crema2);margin-top:14px}
-#lavori{background:var(--notte2)}
-.look{display:flex;gap:18px;overflow-x:auto;margin-top:34px;padding-bottom:16px;scroll-snap-type:x mandatory;cursor:grab;scrollbar-width:thin;scrollbar-color:var(--oro) transparent}
-.look.tira{cursor:grabbing;scroll-snap-type:none}
-.look figure{flex:none;width:clamp(240px,30vw,360px);scroll-snap-align:start}
-.look img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;pointer-events:none}
-.look figcaption{font-family:"Cormorant Garamond",serif;font-size:21px;margin-top:10px}
-.look figcaption span{display:block;font-family:Jost,sans-serif;font-size:13px;color:var(--crema2)}
-#invito{background:radial-gradient(ellipse 70% 60% at 70% 50%,#1b2a52 0%,var(--notte) 70%)}
-.inv{display:grid;gap:40px;align-items:center}
-@media(min-width:860px){.inv{grid-template-columns:1fr 1fr}}
-.busta{position:relative;aspect-ratio:360/345;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5);max-width:520px;width:100%;justify-self:center}
-.busta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s,transform 1.2s;transform:scale(1.04)}
-.busta img.on{opacity:1;transform:scale(1)}
-.sigilli{display:flex;gap:14px;margin-top:22px}
-.sig{width:46px;height:46px;border-radius:50%;box-shadow:inset 0 -4px 8px rgba(0,0,0,.4),inset 0 3px 6px rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.4);position:relative}
-.sig::after{content:"";position:absolute;inset:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28)}
-.sig.on{outline:2px solid var(--crema);outline-offset:4px}
-.passi{display:grid;gap:18px;margin-top:38px}
-@media(min-width:800px){.passi{grid-template-columns:repeat(4,1fr)}}
-.passo{border-top:1px solid var(--oro);padding-top:16px}
-.passo .n{font-family:"Cormorant Garamond",serif;font-size:44px;color:var(--oro);line-height:1}
-.passo h4{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:25px;margin:6px 0 4px}
-.passo p{color:var(--crema2);font-size:15px}
-#contatti{text-align:center;background:linear-gradient(var(--notte),#07090f)}
-#contatti .script{font-size:clamp(60px,10vw,110px);line-height:1}
-#contatti p{color:var(--crema2);margin-top:8px}
-#contatti .azioni{justify-content:center;margin-top:26px}
-footer{padding:26px 16px 40px;text-align:center;font-size:12px;color:#7d7668;background:#07090f}
-dialog{margin:auto;border:1px solid var(--oro);border-radius:20px;background:var(--notte2);color:var(--crema);padding:28px;max-width:440px;width:calc(100% - 32px)}
-dialog::backdrop{background:rgba(5,6,12,.7);backdrop-filter:blur(4px)}
-dialog h3{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:32px}
-dialog pre{white-space:pre-wrap;font:inherit;font-size:15px;color:var(--crema2);margin:12px 0;background:rgba(255,255,255,.05);border-radius:12px;padding:14px}
-dialog .nota{font-size:13px;color:var(--crema2)}
-@media(prefers-reduced-motion:reduce){.capo,.strato{transition:none}}
-
-/* ---------- 1. fenice di particelle ---------- */
-.fx-hero{position:relative;height:100svh;min-height:520px;overflow:hidden;background:radial-gradient(ellipse 60% 50% at 50% 42%,#1d1630 0%,#0c0f1c 60%,#07090f 100%)}
-.fx-hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-.fx-hero-txt{position:absolute;left:0;right:0;bottom:clamp(70px,12svh,130px);text-align:center;pointer-events:none;padding:0 16px}
-.fx-nome{font-size:clamp(58px,11vw,120px);line-height:.9;color:var(--crema);text-shadow:0 0 40px rgba(201,163,92,.35)}
-.fx-sub{color:var(--crema2);margin-top:8px;font-size:15px;letter-spacing:.04em}
-.fx-scorri{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--crema2);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-.fx-scorri span{width:1px;height:34px;background:linear-gradient(var(--oro),transparent);animation:fxScende 1.8s ease-in-out infinite}
-@keyframes fxScende{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-/* ---------- 2. luci che si accendono ---------- */
-.fx-luci{position:relative;height:190svh;background:#05070d}
-.fx-luci-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
-.fx-luci canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
-.fx-luci-txt{position:absolute;left:clamp(16px,5vw,64px);top:clamp(80px,14svh,140px);max-width:440px;pointer-events:none;transition:opacity .8s,transform .8s}
-.fx-luci-txt.via{opacity:0;transform:translateY(-14px)}
-.fx-luci-txt h2{font-size:clamp(36px,5.4vw,62px);text-shadow:0 2px 24px rgba(0,0,0,.6)}
-.fx-luci-txt p.lead{text-shadow:0 1px 10px rgba(0,0,0,.8)}
-.fx-accendi{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(12,15,28,.6);backdrop-filter:blur(6px);border-color:var(--oro);color:var(--oro);transition:opacity .6s}
-.fx-accendi.via{opacity:0;pointer-events:none}
-/* ---------- 3. volo nell'atelier ---------- */
-.fx-volo{position:relative;height:280svh;background:#05070d}
-.fx-volo-sticky{position:sticky;top:0;height:100svh;overflow:hidden}
-.fx-volo canvas{position:absolute;inset:0;width:100%;height:100%}
-.fx-volo-sticky::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(5,7,13,.75) 100%)}
-.fx-cap{position:absolute;left:0;right:0;bottom:clamp(60px,14svh,140px);text-align:center;font-family:"Cormorant Garamond",serif;font-size:clamp(30px,4.6vw,56px);line-height:1.05;padding:0 18px;opacity:0;transform:translateY(18px);text-shadow:0 2px 30px rgba(0,0,0,.75);pointer-events:none;z-index:2}
-.fx-cap em{color:var(--oro)}
-.fx-cap small{display:block;font-family:Jost,sans-serif;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--oro);margin-bottom:8px}
-.fx-fine{position:absolute;inset:0;background:var(--notte);opacity:0;pointer-events:none;z-index:3}
+.app{display:grid;grid-template-columns:360px 1fr;grid-template-rows:1fr 92px;height:100vh}
+/* pannello a sinistra */
+.pannello{grid-row:1/3;background:#fff;border-right:1px solid var(--linea);display:flex;flex-direction:column;min-height:0}
+.marca{display:flex;align-items:center;gap:10px;padding:18px 22px 12px;border-bottom:1px solid var(--linea)}
+.marca img{width:34px;height:34px;border-radius:50%}
+.marca b{font-family:"Pinyon Script",cursive;font-weight:400;font-size:27px;line-height:1}
+.marca span{margin-left:auto;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--grigio)}
+.opzioni{flex:1;overflow-y:auto;padding:18px 22px 30px;scrollbar-width:thin}
+.opzioni h3{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:21px;margin:18px 0 10px}
+.opzioni h3:first-child{margin-top:0}
+.opzioni h3 small{font-family:Jost,sans-serif;font-weight:300;font-size:11px;color:var(--grigio);letter-spacing:.04em;margin-left:6px}
+.filtri{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.filtri button{padding:5px 12px;border:1px solid var(--linea);border-radius:20px;font-size:12px}
+.filtri button.on{background:var(--inchiostro);color:#fff;border-color:var(--inchiostro)}
+.tessuti{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tes{text-align:left;border-radius:6px;padding:0 0 8px;border:1px solid transparent;transition:border-color .2s}
+.tes .campione{height:112px;border-radius:5px;background-size:180px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.tes b{display:block;font-weight:500;font-size:13px;margin:7px 2px 0}
+.tes small{display:block;font-size:11.5px;color:var(--grigio);margin:0 2px}
+.tes.on{border-color:var(--inchiostro);padding:4px 4px 8px}
+.scelte{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.scelte.due{grid-template-columns:repeat(2,1fr)}
+.sc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border:1px solid var(--linea);border-radius:8px;font-size:12px;text-align:center;line-height:1.25;transition:border-color .2s,background .2s}
+.sc svg{width:46px;height:56px;fill:none;stroke:var(--inchiostro);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
+.sc.on{border-color:var(--inchiostro);background:#faf8f4;box-shadow:inset 0 0 0 1px var(--inchiostro)}
+.sc:hover{border-color:var(--oro)}
+.pallini{display:flex;flex-wrap:wrap;gap:10px}
+.pal{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.pal.on{outline:2px solid var(--inchiostro);outline-offset:3px}
+.riga{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea);font-size:14px}
+.riga input[type=text]{width:90px;padding:7px 10px;border:1px solid var(--linea);border-radius:6px;font:inherit;text-transform:uppercase;letter-spacing:.2em;text-align:center}
+.interr{width:44px;height:24px;border-radius:12px;background:var(--linea);position:relative;transition:background .2s}
+.interr::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.interr.on{background:var(--oro)}.interr.on::after{transform:translateX(20px)}
+.nota{font-size:12px;color:var(--grigio);margin-top:8px}
+/* palco al centro */
+.palco{position:relative;background:radial-gradient(ellipse 60% 70% at 50% 45%,#f7f4ef,var(--palco));overflow:hidden;display:flex;flex-direction:column}
+.palco header{display:flex;align-items:center;justify-content:center;padding:18px 26px 0;position:relative}
+.palco header h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:22px;letter-spacing:.02em}
+.palco header a{position:absolute;right:26px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--grigio);text-decoration:none}
+.palco header a:hover{color:var(--oro)}
+.vista{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4%;padding:0 3%}
+.abito,.lato{height:94%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lato{gap:38px}
+.capo{position:relative;display:flex;flex-direction:column;align-items:center;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.capo canvas{height:100%;width:auto;filter:drop-shadow(0 18px 22px rgba(60,45,30,.18))}
+.capo .et{position:absolute;bottom:-24px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--grigio);white-space:nowrap}
+#capoGiacca{height:68%;z-index:2}
+#capoPant{height:25%;margin-top:-1%}
+#capoPant canvas{filter:drop-shadow(0 10px 14px rgba(60,45,30,.16))}
+.capo.gil{height:40%}
+.capo.cam{height:46%}
+.lato.solo .capo.cam{height:58%}
+.capo.via{opacity:0;transform:translateY(10px) scale(.97);pointer-events:none;position:absolute}
+.capo.scelto .et{color:var(--inchiostro);font-weight:500}
+.passi{display:flex;justify-content:center;gap:44px;padding:30px 0 16px}
+.passi button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--grigio);padding-bottom:6px;border-bottom:2px solid transparent}
+.passi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4}
+.passi button.on{color:var(--inchiostro);border-color:var(--inchiostro);font-weight:500}
+.fenice-nota{position:absolute;left:26px;bottom:18px;font-size:12px;color:var(--grigio);max-width:260px}
+.fenice-nota b{color:#a1342c;font-weight:500}
+/* barra in basso */
+.barra{display:flex;align-items:center;gap:24px;padding:0 30px;background:#fff;border-top:1px solid var(--linea)}
+.barra .tit{font-family:"Cormorant Garamond",serif;font-size:23px;line-height:1.1}
+.barra .rie{font-size:12.5px;color:var(--grigio);max-width:640px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra .prezzo{margin-left:auto;text-align:right;font-size:12px;color:var(--grigio)}
+.barra .prezzo b{display:block;font-size:15px;color:var(--inchiostro);font-weight:500}
+.avanti{white-space:nowrap;padding:13px 30px;border-radius:30px;background:var(--inchiostro);color:#fff;font-size:14px;letter-spacing:.06em}
+.avanti:hover{background:#000}
+dialog{margin:auto;border:0;border-radius:16px;padding:28px;max-width:460px;width:calc(100% - 32px);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,18,15,.45);backdrop-filter:blur(3px)}
+dialog h3{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:30px}
+dialog pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--carta);border-radius:10px;padding:14px;margin:12px 0;color:#3a3631}
+dialog .az{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+dialog .az a,dialog .az button{padding:10px 18px;border-radius:24px;border:1px solid var(--inchiostro);font-size:14px;text-decoration:none;color:inherit}
+dialog .az .pieno{background:var(--inchiostro);color:#fff}
+.dichiara{position:absolute;right:26px;bottom:18px;font-size:11px;color:#a49d92;max-width:300px;text-align:right}
 </style>
 </head>
 <body>
-<header>
-  <a class="brand" href="#fenice"><img src="img/logo.jpg" alt=""><span class="script">Mr. Phoenix</span></a>
-  <nav><button class="audio" id="audio" aria-pressed="true">♪ Suono sì</button><a href="#atelier">Armadio</a><a href="#lavori">Lavori</a><a href="#invito">Regala</a><a class="cta-mini" href="#contatti">Prenota</a></nav>
-</header>
+<div class="app">
+  <aside class="pannello">
+    <div class="marca"><img src="img/logo.jpg" alt=""><b>Mr. Phoenix</b><span>Su misura</span></div>
+    <div class="opzioni" id="opzioni"></div>
+  </aside>
 
-<section id="fenice" class="fx-hero" aria-label="Mr. Phoenix, sartoria su misura">
-  <canvas id="fxFenice" aria-hidden="true"></canvas>
-  <div class="fx-hero-txt">
-    <p class="kicker">Sartoria su misura · Gussago</p>
-    <div class="script fx-nome">Mr. Phoenix</div>
-    <p class="fx-sub">Passa il dito sulla fenice. Poi scorri ed entra in atelier.</p>
-  </div>
-  <div class="fx-scorri">Scorri<span></span></div>
-</section>
-
-<section id="volo" class="fx-volo" aria-label="Entra nell'atelier">
-  <div class="fx-volo-sticky">
-    <canvas id="fxVolo" aria-hidden="true"></canvas>
-    <div class="fx-cap" data-a=".02" data-b=".3"><small>Benvenuto</small>Ogni abito <em>nasce qui.</em></div>
-    <div class="fx-cap" data-a=".34" data-b=".62"><small>Su misura</small>Misure prese a mano,<br><em>sul tuo corpo.</em></div>
-    <div class="fx-cap" data-a=".66" data-b=".9"><small>Adesso tocca a te</small>Scegli dall'armadio.<br><em>Il manichino si veste.</em></div>
-    <div class="fx-fine" id="voloFine"></div>
-  </div>
-</section>
-
-<section id="atelier">
-  <div class="at-head"><h1>Il tuo abito, <em>su misura.</em></h1><p>Sfoglia l'armadio: il manichino si veste mentre scegli.</p></div>
-  <div class="tabs" id="tabs" role="tablist"></div>
-  <div class="at-main">
-    <div class="stage" id="stage">
-      <div class="tela" id="tela">
-        <img class="fondo" src="capi3d/base.webp" alt="Manichino da sarto nell'atelier">
+  <main class="palco">
+    <header><h1 id="titolo">Il tuo abito su misura</h1></header>
+    <div class="vista" id="vista">
+      <div class="abito">
+        <div class="capo" id="capoGiacca"><canvas id="cvGiacca"></canvas></div>
+        <div class="capo" id="capoPant"><canvas id="cvPant"></canvas><span class="et">Pantalone</span></div>
       </div>
-      <div class="flash" id="flash"></div>
-      <div class="consiglio" id="consiglio" role="status"></div>
-    </div>
-    <div class="lato">
-      <div class="armadio" id="armadio" aria-label="Armadio: trascina o usa le frecce"></div>
-      <div class="info"><div class="nome" id="nome"></div><div class="tess" id="tess"></div><button class="abbina" id="consigli2">✦ Con cosa lo abbino?</button></div>
-      <div class="ctrl">
-        <button class="freccia" id="prev" aria-label="Capo precedente">‹</button>
-        <input type="range" id="slider" min="0" max="0" value="0" aria-label="Scorri l'armadio">
-        <button class="freccia" id="next" aria-label="Capo successivo">›</button>
+      <div class="lato solo" id="lato">
+        <div class="capo gil via" id="capoGilet"><canvas id="cvGilet"></canvas><span class="et">Gilet</span></div>
+        <div class="capo cam" id="capoCam"><canvas id="cvCam"></canvas><span class="et">Camicia</span></div>
       </div>
     </div>
-  </div>
-  <div class="riepilogo">
-    <div class="chips" id="chips"></div>
-    <div class="azioni">
-      <button class="btn oro" id="consigli">✦ Consigliami un abbinamento</button>
-      <button class="btn" id="firma">Il look della casa</button>
-      <button class="btn" id="togli">Solo camicia e pantaloni</button>
-      <button class="btn" id="prenota">Prenota una prova</button>
-    </div>
-  </div>
-</section>
+    <nav class="passi" id="passi">
+      <button data-p="tessuto" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16M4 13h16M8 5v14M12 5v14M16 5v14" opacity=".45"/></svg>Tessuto</button>
+      <button data-p="stile"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5 20 17M8 15.5 20 7"/></svg>Stile</button>
+      <button data-p="camicia"><svg viewBox="0 0 24 24"><path d="M9 3h6l5 3-2 5-2-1v11H8V10l-2 1-2-5z"/><path d="M9 3l3 4 3-4M12 7v14" opacity=".6"/></svg>Camicia</button>
+      <button data-p="dettagli"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 6-3 8-6l6-9 2 1-5 10c-2 3-5 4-9 4z"/></svg>Dettagli</button>
+    </nav>
+    <p class="fenice-nota" id="feniceNota"></p>
+    <p class="dichiara">Anteprima digitale: il tessuto vero lo tocchi e lo scegli in atelier.</p>
+  </main>
 
-<section class="s" id="lavori">
-  <p class="kicker">Dal laboratorio</p>
-  <h2>Fatti a mano,<br><em>uno per uno.</em></h2>
-  <p class="lead">Alcuni capi usciti dall'atelier. Trascina per scorrere.</p>
-  <div class="look" id="look">
-    <figure><img src="img/gilet-damasco-1.jpg" alt="Gilet in damasco rosso con camicia nera" loading="lazy"><figcaption>Gilet damascato<span>Rosso e nero, camicia in tinta scura</span></figcaption></figure>
-    <figure><img src="img/gilet-damasco-5.jpg" alt="Dettaglio del gilet doppiopetto damascato" loading="lazy"><figcaption>Doppiopetto<span>Bottoni neri, taschini a filetto</span></figcaption></figure>
-    <figure><img src="img/polsino-logo.jpg" alt="Polsino con la fenice ricamata" loading="lazy"><figcaption>La firma sul polsino<span>La fenice ricamata in rosso</span></figcaption></figure>
-    <figure><img src="img/giacca-pied-de-poule.jpg" alt="Giacca pied-de-poule azzurra" loading="lazy"><figcaption>Pied-de-poule<span>Giacca camicia, collo alto</span></figcaption></figure>
-    <figure><img src="img/atelier-gessato.jpg" alt="Giacca gessata blu in atelier" loading="lazy"><figcaption>Gessato blu<span>In atelier, con il dolcevita</span></figcaption></figure>
-    <figure><img src="img/gilet-damasco-2.jpg" alt="Gilet damascato con cravatta grigia" loading="lazy"><figcaption>Con la cravatta<span>Grigio raso sul nero</span></figcaption></figure>
-    <figure><img src="img/gilet-damasco-3.jpg" alt="Gilet e pantalone antracite" loading="lazy"><figcaption>Pantalone antracite<span>Taglio dritto, piega a vista</span></figcaption></figure>
-  </div>
-</section>
-
-<section class="s" id="invito">
-  <div class="inv">
-    <div>
-      <p class="kicker">A Natale</p>
-      <h2>Regala<br><em>un invito.</em></h2>
-      <p class="lead">Una busta chiusa con la ceralacca, il biglietto scritto a mano e il metro da sarto: dentro c'è un appuntamento in atelier per un capo su misura. Scegli il colore del sigillo.</p>
-      <div class="sigilli" id="sigilli">
-        <button class="sig on" data-i="0" style="background:#2a5aa8" aria-label="Sigillo blu"></button>
-        <button class="sig" data-i="1" style="background:#2f7a55" aria-label="Sigillo verde"></button>
-        <button class="sig" data-i="2" style="background:#a82340" aria-label="Sigillo rosso"></button>
-      </div>
-    </div>
-    <div class="busta" id="busta">
-      <img class="on" src="img/invito-blu.jpg" alt="Invito con sigillo blu">
-      <img src="img/invito-verde.jpg" alt="Invito con sigillo verde" loading="lazy">
-      <img src="img/invito-rosso.jpg" alt="Invito con sigillo rosso" loading="lazy">
-    </div>
-  </div>
-</section>
-
-<section class="s" id="come">
-  <p class="kicker">Come nasce un abito</p>
-  <h2>Dalla prima chiacchierata<br><em>all'ultima prova.</em></h2>
-  <div class="passi">
-    <div class="passo"><div class="n">I</div><h4>Ci conosciamo</h4><p>L'occasione, il tuo stile, come vuoi sentirti addosso il capo.</p></div>
-    <div class="passo"><div class="n">II</div><h4>Le misure</h4><p>Prese a mano in atelier, sul tuo corpo e non su una taglia.</p></div>
-    <div class="passo"><div class="n">III</div><h4>Il tessuto</h4><p>Oxford, satin, popelin, damascati: li tocchi e scegli dal vivo.</p></div>
-    <div class="passo"><div class="n">IV</div><h4>Prove e consegna</h4><p>Il capo si sistema prova dopo prova, finché non è tuo.</p></div>
-  </div>
-</section>
-
-<section class="s" id="contatti">
-  <p class="kicker">Gussago · Brescia</p>
-  <div class="script">Mr. Phoenix</div>
-  <p>Abiti sartoriali fatti a mano. Giacca, pantalone, gilet e camicia.</p>
-  <div class="azioni">
-    <a class="btn oro" href="https://www.instagram.com/mrphoenix_official/" target="_blank" rel="noopener">Scrivici su Instagram</a>
-    <a class="btn" href="#atelier">Torna all'armadio</a>
-  </div>
-</section>
-<footer>Demo preparata da Mila Studio per Mr. Phoenix · foto dei lavori da @mrphoenix_official · l'atelier e i capi nell'armadio sono anteprime generate per la demo: nel sito vero diventano il render 3D dell'atelier</footer>
+  <footer class="barra">
+    <div><div class="tit">Il tuo abito su misura</div><div class="rie" id="rie"></div></div>
+    <div class="prezzo"><b>Prezzo su preventivo</b>dopo la prova in atelier, a Gussago</div>
+    <button class="avanti" id="avanti">Avanti</button>
+  </footer>
+</div>
 
 <dialog id="dlg">
-  <h3>La tua prova</h3>
-  <p class="nota">Ecco il riepilogo da mandare in atelier:</p>
+  <h3>La tua prova in atelier</h3>
+  <p class="nota">Ecco il riepilogo da mandare a Mr. Phoenix:</p>
   <pre id="dlgTxt"></pre>
-  <p class="nota">Nel sito vero questo messaggio arriva direttamente su WhatsApp di Mr. Phoenix.</p>
-  <div class="azioni"><button class="btn oro" id="copia">Copia il riepilogo</button><button class="btn" id="chiudi">Chiudi</button></div>
+  <div class="az"><button class="pieno" id="copia">Copia il riepilogo</button><a href="https://www.instagram.com/mrphoenix_official/" target="_blank" rel="noopener">Scrivi su Instagram</a><button id="chiudi">Chiudi</button></div>
 </dialog>
 
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
-/* ---------- capi: [larghezza, altezza foto, manica sx, manica dx] ---------- */
-const MIS={"ox-bianco":[508,804,0.159,0.844],"ox-cielo":[489,806,0.157,0.84],"ox-azzurro":[491,804,0.163,0.843],"nera":[511,803,0.157,0.836],"sa-azzurro":[511,794,0.166,0.84],"sa-blu":[498,793,0.161,0.835],"po-bordeaux":[493,793,0.16,0.838],"po-verde":[511,792,0.157,0.832],"p-antracite":[376,1100],"p-blu":[378,1100],"p-grigio":[376,1100],"p-gessato":[382,1100],"g-damasco":[485,900],"g-blu":[487,900],"g-fumo":[487,900],"g-bosco":[492,902],"j-gessato":[511,764],"j-pdp":[503,763],"j-antracite":[505,762],"j-bordeaux":[501,763]};
-const ICO={
- camicia:'<path d="M8.5 3.5 4 6l1.5 4.5L7.5 10v10.5h9V10l2 .5L20 6l-4.5-2.5L12 6z"/><path d="M12 6v14.5"/>',
- pantalone:'<path d="M6.5 3.5h11l1.3 17h-4.6L12 9.5 9.8 20.5H5.2z"/><path d="M6.5 6h11"/>',
- gilet:'<path d="M8.5 3.5 12 10l3.5-6.5 3 2.5v13.5l-6.5 2-6.5-2V6z"/><path d="M12 10v11.5"/>',
- giacca:'<path d="M8.5 3.5 3.5 7v13h4.5L12 9.5 16 20h4.5V7l-5-3.5L12 8z"/><path d="M8.5 3.5 10 9l2-1M15.5 3.5 14 9l-2-1"/>',
- cravatta:'<path d="M10 3.5h4l-1 3 2.2 10.5L12 21l-3.2-4L11 6.5z"/>',
- calze:'<path d="M9 3.5h5.5v8.5l3.5 4.2a2.8 2.8 0 0 1-3.4 4.3l-5-2.6A2.8 2.8 0 0 1 9 16.2z"/><path d="M9 6.5h5.5"/>',
- scarpe:'<path d="M3 15.5c0-3 1-6 2.8-6H9l2 3c3 1 6.5 1 8.5 2s1.4 4-.8 4H4.2c-.8 0-1.2-1-1.2-3z"/><path d="M3 17.5h17.5"/>'};
-const CAT={
- camicia:{nome:'Camicie',uno:'Camicia',lista:[['ox-bianco','Oxford Bianco','Oxford'],['ox-cielo','Oxford Cielo','Oxford'],['ox-azzurro','Oxford Azzurro','Oxford'],['sa-azzurro','Azzurro Satin','Satin'],['sa-blu','Blu Satin','Satin'],['po-bordeaux','Popelin Bordeaux','Popelin'],['po-verde','Popelin Verde','Popelin'],['nera','Nera','Satin']]},
- pantalone:{nome:'Pantaloni',uno:'Pantaloni',lista:[['p-antracite','Antracite','Lana'],['p-blu','Blu notte','Lana'],['p-grigio','Grigio perla','Lana'],['p-gessato','Gessato blu','Lana gessata']]},
- gilet:{nome:'Gilet',uno:'Gilet',lista:[['g-damasco','Damasco rosso','Jacquard damascato'],['g-blu','Blu notte','Lana'],['g-fumo','Grigio fumo','Lana'],['g-bosco','Verde bosco','Lana']]},
- giacca:{nome:'Giacche',uno:'Giacca',lista:[['j-gessato','Gessato blu','Lana gessata'],['j-pdp','Pied-de-poule','Lana'],['j-antracite','Antracite','Lana'],['j-bordeaux','Velluto bordeaux','Velluto']]}
-};
-/* capi fotografati sul manichino vero dell'atelier (strati della stessa foto): capi3d/<id>.webp
-   per l'armadio: capi3d/a-<id>.webp. Se un capo non c'è ancora, si usa la foto vecchia in capi/ */
-const NUOVI=new Set(window.CAPI3D||[]);
-const fotoCapo=id=>NUOVI.has(id)?`capi3d/${id}.webp`:`capi/${id}.webp`;
-const fotoArmadio=id=>NUOVI.has(id)?`capi3d/a-${id}.webp`:`capi/${id}.webp`;
-const ORDINE=Object.keys(CAT);
-/* camicia e pantaloni sempre addosso: il manichino non resta mai nudo */
-const SEMPRE=new Set(['camicia','pantalone']);
-for(const k of ORDINE)CAT[k].items=(SEMPRE.has(k)?[]:[[null,'Senza','niente '+CAT[k].uno.toLowerCase()]]).concat(CAT[k].lista);
-const byId={};for(const k of ORDINE)for(const [id,n,t] of CAT[k].lista)byId[id]={id,n,t,k};
-
-/* posizione dei capi sul manichino, su una tela di 1000 x 1550 */
-const POS={camicia:[500,150,430],pantalone:[500,548,296],gilet:[500,196,262],giacca:[500,140,452]};
-const Z={camicia:2,pantalone:3,gilet:4,giacca:5};
-const VITA=640;
-
-/* ---------- suoni fatti dal browser ---------- */
-let AC=null,suono=true;
-const sblocca=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()};
-addEventListener('pointerdown',sblocca,{passive:true});addEventListener('keydown',sblocca);
-function fruscio(){if(!suono||!AC)return;const a=AC,n=Math.floor(a.sampleRate*.3),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)*Math.pow(1-t,.6)}
- const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(900,a.currentTime);f.frequency.linearRampToValueAtTime(2400,a.currentTime+.28);f.Q.value=.8;
- const g=a.createGain();g.gain.value=.14;s.connect(f).connect(g).connect(a.destination);s.start()}
-function tic(){if(!suono||!AC)return;const a=AC,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(1700,a.currentTime);o.frequency.exponentialRampToValueAtTime(900,a.currentTime+.04);
- g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.07);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.08)}
-$('#audio').onclick=()=>{suono=!suono;$('#audio').textContent=suono?'♪ Suono sì':'♪ Suono no';$('#audio').setAttribute('aria-pressed',suono)};
-
-/* ---------- manichino: ogni strato ha due foto che si danno il cambio sfumando ---------- */
-const tela=$('#tela'),stage=$('#stage');
-function adatta(){const h=stage.clientHeight,w=stage.clientWidth;const tw=Math.min(h*570/1050,w*(w<400?1.2:1));tela.style.width=tw+'px';tela.style.height=tw*1050/570+'px';tela.style.top=(h-tw*1050/570)+'px'}
-const strati={};
-for(const k of Object.keys(POS)){const L={cur:null};for(const ab of ['a','b']){const im=document.createElement('img');im.className='strato';im.alt='';im.style.zIndex=Z[k];tela.appendChild(im);L[ab]=im}strati[k]=L}
-let addosso={camicia:'nera',pantalone:'p-antracite',gilet:'g-damasco',giacca:null};
-const FIRMA={...addosso};
-function clipCamicia(im){
- const id=im.dataset.id;if(!id)return;if(NUOVI.has(id)){im.style.clipPath='none';return}
- if(!addosso.pantalone){im.style.clipPath='none';return}
- const [x,y,w]=POS.camicia,m=MIS[id],h=w*m[1]/m[0];
- const c=((VITA-y)/h*100).toFixed(1),sx=(m[2]*100+.6).toFixed(1),dx=(m[3]*100-.6).toFixed(1);
- im.style.clipPath=`polygon(0 0,100% 0,100% 100%,${dx}% 100%,${dx}% ${c}%,${sx}% ${c}%,${sx}% 100%,0 100%)`;
-}
-function veste(k,id){
- addosso[k]=id;aggiorna();renderTabsStato();
- if(k==='pantalone'){const S=strati.camicia;clipCamicia(S.a);clipCamicia(S.b)}
- const L=strati[k];if(!L)return;
- if(!id){if(L.cur)L[L.cur].classList.remove('su');L.cur=null;return}
- const nx=L.cur==='a'?'b':'a',im=L[nx];
- const [x,y,w]=POS[k];
- im.dataset.id=id;im.src=fotoCapo(id);
- if(NUOVI.has(id))Object.assign(im.style,{left:0,top:0,width:'100%',height:'100%',zIndex:Z[k]+.5});else Object.assign(im.style,{left:(x-w/2)/10+'%',top:y/15.5+'%',width:w/10+'%',height:'auto',zIndex:Z[k]+.5});
- if(k==='camicia')clipCamicia(im);
- const mostra=()=>{if(addosso[k]!==id||im.dataset.id!==id)return;
-  requestAnimationFrame(()=>{im.classList.add('su');if(L.cur&&L.cur!==nx){const old=L[L.cur];old.style.zIndex=Z[k];old.classList.remove('su')}L.cur=nx})};
- (im.decode?im.decode():Promise.resolve()).then(mostra,mostra);
-}
-function flash(t){const f=$('#flash');f.textContent=t;f.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('on'),1300)}
-
-/* ---------- categorie ---------- */
-let cat='camicia';
-function renderTabs(){$('#tabs').innerHTML=ORDINE.map(k=>`<button class="tab ${k===cat?'on':''}" data-k="${k}" role="tab" aria-selected="${k===cat}"><span class="stato"></span><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${CAT[k].nome}${CAT[k].arrivo?'<small>stasera</small>':''}</button>`).join('');renderTabsStato()}
-function renderTabsStato(){document.querySelectorAll('.tab').forEach(b=>{const s=b.querySelector('.stato');if(s)s.classList.toggle('vuoto',!addosso[b.dataset.k])})}
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cat=b.dataset.k;renderTabs();renderArmadio(true)});
-
-/* ---------- armadio: posizione continua, segue il dito e si ferma morbida ---------- */
-const arm=$('#armadio'),slider=$('#slider');
-let auto=false,pos=0,target=0,raf=0,wc=100,gap=20,mostrato=-1,sliderAttivo=false,tiraArm=null;
-function misure(){const C=CAT[cat];if(C.arrivo)return;const W=arm.clientWidth,H=arm.clientHeight-46;const m=NUOVI.has(C.lista[0][0])?[0.62,1]:MIS[C.lista[0][0]];wc=Math.min(W*(W<300?.68:.6),H*m[0]/m[1]);gap=Math.max(18,wc*.13);
- [...arm.children].forEach(el=>{el.style.width=wc+'px';el.style.marginLeft=(-wc/2)+'px'})}
-function renderArmadio(salta){
- const C=CAT[cat];
- if(C.arrivo){cancelAnimationFrame(raf);raf=0;arm.innerHTML=`<div class="arrivo"><b>${C.nome}</b>Le foto arrivano stasera, fatte con Blender.</div>`;slider.max=0;slider.value=0;slider.disabled=true;$('#nome').textContent=C.nome;$('#tess').textContent='in preparazione';return}
- slider.disabled=false;slider.max=C.items.length-1;
- arm.innerHTML=C.items.map(([id,n],i)=>id?`<div class="capo" data-i="${i}"><div class="gancio"></div><img src="${fotoArmadio(id)}" alt="${n}" draggable="false"></div>`:`<div class="capo vuoto" data-i="${i}"><div class="gancio"></div><div class="stampella"></div></div>`).join('');
- const cur=C.items.findIndex(([id])=>id===addosso[cat]);target=cur<0?0:cur;
- if(salta){pos=target;vel=0}mostrato=-1;misure();disegna();anima();
-}
-function disegna(){
- const els=arm.children;
- for(let i=0;i<els.length;i++){const el=els[i];if(!el.classList.contains('capo'))continue;
-  const o=i-pos,a=Math.abs(o),s=o<0?-1:1,t=Math.min(a,1),e=t*t*(3-2*t);
-  const dx=a<=1?o*(wc/2+14):s*(wc/2+14+(a-1)*gap);
-  // solo transform e opacity: il browser li muove senza ridisegnare le foto
-  el.style.transform=`translate3d(${dx.toFixed(2)}px,0,${(-60*e).toFixed(2)}px) rotateY(${(-s*78*e).toFixed(3)}deg)`;
-  el.style.opacity=a>9?0:Math.max(.3,1-.38*e-Math.max(0,a-1)*.07).toFixed(3);
-  el.style.zIndex=100-Math.round(a*10)}
- if(!sliderAttivo)slider.value=pos;
- const n=Math.round(Math.max(0,Math.min(CAT[cat].items.length-1,pos)));
- if(n!==mostrato){const prima=mostrato;mostrato=n;const [id,nm,t]=CAT[cat].items[n];$('#nome').textContent=nm;$('#tess').textContent=t;if(prima>=0){tic();if(!auto)scegli(id)}}
- if(auto&&pos===target)auto=false;
-}
-/* molla smorzata: parte piano, scorre e si ferma morbida, uguale a qualsiasi frequenza dello schermo */
-let vel=0,tPrec=0;
-function anima(){if(raf)return;tPrec=performance.now();
- const passo=now=>{raf=0;const dt=Math.min(.05,(now-tPrec)/1000);tPrec=now;
-  if(tiraArm||sliderAttivo){const k=900,c=60;const acc=k*(target-pos)-c*vel;vel+=acc*dt;pos+=vel*dt}
-  else{const k=120,c=2*Math.sqrt(120);const acc=k*(target-pos)-c*vel;vel+=acc*dt;pos+=vel*dt}
-  if(Math.abs(target-pos)<.0015&&Math.abs(vel)<.01&&!tiraArm&&!sliderAttivo){pos=target;vel=0}
-  disegna();if(pos!==target||vel!==0||tiraArm||sliderAttivo)raf=requestAnimationFrame(passo)};
- raf=requestAnimationFrame(passo)}
-function scegli(id){clearTimeout(scegli.t);scegli.t=setTimeout(()=>{if(addosso[cat]===id)return;veste(cat,id);fruscio();flash(id?`${CAT[cat].uno}: ${byId[id].n}`:`Senza ${CAT[cat].uno.toLowerCase()}`)},110)}
-const limita=v=>Math.max(0,Math.min(CAT[cat].items.length-1,v));
-function vai(i){if(CAT[cat].arrivo)return;auto=false;target=limita(Math.round(i));anima()}
-$('#prev').onclick=()=>vai(Math.round(target)-1);$('#next').onclick=()=>vai(Math.round(target)+1);
-slider.addEventListener('pointerdown',()=>sliderAttivo=true);
-slider.oninput=()=>{sliderAttivo=true;auto=false;target=+slider.value;anima()};
-const lasciaSlider=()=>{if(!sliderAttivo)return;sliderAttivo=false;vai(target)};
-slider.addEventListener('change',lasciaSlider);addEventListener('pointerup',lasciaSlider);
-addEventListener('keydown',e=>{const r=arm.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||/input|textarea/i.test(e.target.tagName))return;if(e.key==='ArrowLeft')vai(Math.round(target)-1);if(e.key==='ArrowRight')vai(Math.round(target)+1)});
-let mosso=false;
-arm.addEventListener('pointerdown',e=>{if(CAT[cat].arrivo)return;auto=false;tiraArm={x:e.clientX,p:target};mosso=false;arm.classList.add('tira')});
-addEventListener('pointermove',e=>{if(!tiraArm)return;const d=e.clientX-tiraArm.x;if(Math.abs(d)>5)mosso=true;const n=CAT[cat].items.length-1;target=Math.max(-.35,Math.min(n+.35,tiraArm.p-d/(gap*2.2)));anima()});
-const lasciaArm=()=>{if(!tiraArm)return;tiraArm=null;arm.classList.remove('tira');vai(target)};
-addEventListener('pointerup',lasciaArm);arm.addEventListener('pointercancel',lasciaArm);
-arm.addEventListener('click',e=>{if(mosso)return;const c=e.target.closest('.capo');if(c)vai(+c.dataset.i)});
-
-/* ---------- riepilogo ---------- */
-function aggiorna(){const c=ORDINE.filter(k=>addosso[k]);$('#chips').innerHTML=c.length?c.map(k=>`<span class="chip"><b>${CAT[k].uno}</b>${byId[addosso[k]].n}</span>`).join(''):'<span class="chip">Il manichino è spoglio: scegli un capo dall\'armadio</span>'}
-function tutto(look,msg){look={camicia:addosso.camicia||'ox-bianco',pantalone:addosso.pantalone||'p-antracite',...look};clearTimeout(scegli.t);auto=true;let i=0;for(const k of Object.keys(POS))if(addosso[k]!==(look[k]||null))setTimeout(()=>veste(k,look[k]||null),i++*180);
- setTimeout(()=>{const C=CAT[cat];if(!C.arrivo){const j=C.items.findIndex(([id])=>id===addosso[cat]);target=j<0?0:j;mostrato=Math.round(target);$('#nome').textContent=C.items[mostrato][1];$('#tess').textContent=C.items[mostrato][2];anima()}},120);fruscio();if(msg)flash(msg)}
-
-/* ---------- consigli di abbinamento: completi pensati da sarto ---------- */
-const COMPLETI=[
- {n:'Il look della casa',camicia:'nera',pantalone:'p-antracite',gilet:'g-damasco',giacca:null,p:'Il damascato rosso accende il nero: è il capo firma di Mr. Phoenix.'},
- {n:'Sera in velluto',camicia:'nera',pantalone:'p-grigio',gilet:null,giacca:'j-bordeaux',p:'Il velluto bordeaux sul nero, con il grigio perla che alleggerisce.'},
- {n:'Tutto scuro',camicia:'nera',pantalone:'p-antracite',gilet:'g-fumo',giacca:'j-antracite',p:'Tono su tono, grigi e nero: elegante senza farsi notare troppo.'},
- {n:'Tre pezzi gessato',camicia:'ox-bianco',pantalone:'p-gessato',gilet:'g-blu',giacca:'j-gessato',p:'Il classico tre pezzi: gessato blu e camicia bianca.'},
- {n:'Bianco e pied-de-poule',camicia:'ox-bianco',pantalone:'p-antracite',gilet:null,giacca:'j-pdp',p:'La giacca a quadretti fa da protagonista, il resto resta pulito.'},
- {n:'Damasco e bianco',camicia:'ox-bianco',pantalone:'p-antracite',gilet:'g-damasco',giacca:'j-antracite',p:'Il damascato che spunta dalla giacca antracite.'},
- {n:'Bosco',camicia:'ox-bianco',pantalone:'p-grigio',gilet:'g-bosco',giacca:null,p:'Verde bosco e grigio perla: da giornata all\'aperto.'},
- {n:'Ufficio leggero',camicia:'ox-cielo',pantalone:'p-blu',gilet:null,giacca:'j-pdp',p:'Azzurro e blu con il pied-de-poule: ordinato ma non rigido.'},
- {n:'Cielo e grigio',camicia:'ox-cielo',pantalone:'p-grigio',gilet:'g-fumo',giacca:null,p:'Tinte chiare per il giorno, il gilet dà struttura.'},
- {n:'Velluto e cielo',camicia:'ox-cielo',pantalone:'p-antracite',gilet:null,giacca:'j-bordeaux',p:'Il bordeaux caldo sopra un azzurro fresco.'},
- {n:'Blu su blu',camicia:'ox-azzurro',pantalone:'p-grigio',gilet:'g-blu',giacca:'j-antracite',p:'Varie tonalità di blu tenute insieme dal grigio.'},
- {n:'Azzurro semplice',camicia:'ox-azzurro',pantalone:'p-blu',gilet:'g-fumo',giacca:null,p:'Il gilet grigio fumo stacca tra due blu.'},
- {n:'Satin da cerimonia',camicia:'sa-azzurro',pantalone:'p-gessato',gilet:null,giacca:'j-gessato',p:'La luce del satin con il gessato: per un matrimonio di giorno.'},
- {n:'Azzurro e velluto',camicia:'sa-azzurro',pantalone:'p-grigio',gilet:null,giacca:'j-bordeaux',p:'Satin chiaro e velluto: contrasto morbido.'},
- {n:'Notte',camicia:'sa-blu',pantalone:'p-grigio',gilet:'g-fumo',giacca:'j-bordeaux',p:'Blu notte lucido e bordeaux: da sera.'},
- {n:'Gessato e satin blu',camicia:'sa-blu',pantalone:'p-gessato',gilet:null,giacca:'j-gessato',p:'Tutto blu, con il satin che dà luce.'},
- {n:'Bordeaux e antracite',camicia:'po-bordeaux',pantalone:'p-antracite',gilet:'g-fumo',giacca:'j-antracite',p:'La camicia bordeaux tra grigi scuri: deciso ma sobrio.'},
- {n:'Bordeaux in gessato',camicia:'po-bordeaux',pantalone:'p-gessato',gilet:null,giacca:'j-gessato',p:'Bordeaux e blu, l\'abbinamento che non sbaglia.'},
- {n:'Verde salvia',camicia:'po-verde',pantalone:'p-blu',gilet:null,giacca:'j-antracite',p:'Il verde salvia sta bene con blu e grigio.'},
- {n:'Salvia e pied-de-poule',camicia:'po-verde',pantalone:'p-grigio',gilet:'g-bosco',giacca:'j-pdp',p:'Verdi in due toni sotto una giacca a quadretti.'}
+/* ---------------- dati ---------------- */
+const TESSUTI=[
+ {id:'gessato-blu',n:'Gessato blu',t:'Lana · righe sottili',f:'righe',sc:.62,lucido:.25},
+ {id:'antracite',n:'Antracite',t:'Lana twill',f:'lana',sc:.8,lucido:.2},
+ {id:'blu-notte',n:'Blu notte',t:'Lana twill',f:'lana',sc:.8,lucido:.2},
+ {id:'grigio-perla',n:'Grigio perla',t:'Lana twill',f:'lana',sc:.8,lucido:.2},
+ {id:'grigio-fumo',n:'Grigio fumo',t:'Lana twill',f:'lana',sc:.8,lucido:.2},
+ {id:'verde-bosco',n:'Verde bosco',t:'Lana twill',f:'lana',sc:.8,lucido:.2},
+ {id:'cammello',n:'Cammello',t:'Lana twill',f:'lana',sc:.8,lucido:.2},
+ {id:'sabbia',n:'Sabbia',t:'Lana leggera',f:'lana',sc:.8,lucido:.2},
+ {id:'pied-de-poule',n:'Pied-de-poule',t:'Lana · quadretto',f:'righe',sc:.42,lucido:.15},
+ {id:'velluto-bordeaux',n:'Velluto bordeaux',t:'Velluto di cotone',f:'velluto',sc:.9,lucido:.7},
+ {id:'damasco-rosso',n:'Damasco rosso',t:'Jacquard damascato · la firma della casa',f:'jacquard',sc:.75,lucido:.35},
 ];
-const giri={};
-function consiglia(){
- // il capo di partenza: quello al centro dell'armadio, altrimenti la camicia addosso
- let base=null;const C=CAT[cat];
- if(!C.arrivo){const id=C.items[Math.round(target)][0];if(id)base=byId[id]}
- if(!base&&addosso.camicia)base=byId[addosso.camicia];
- const adatti=base?COMPLETI.filter(c=>c[base.k]===base.id):COMPLETI;
- const chiave=base?base.id:'*';giri[chiave]=(giri[chiave]||0);
- const c=adatti[giri[chiave]%adatti.length];giri[chiave]++;
- tutto(c,null);
- const altri=Object.keys(POS).filter(k=>c[k]&&(!base||k!==base.k)).map(k=>`${CAT[k].uno.toLowerCase()} ${byId[c[k]].n}`);
- const ART={camicia:'la camicia',pantalone:'i pantaloni',gilet:'il gilet',giacca:'la giacca'};
- $('#consiglio').innerHTML=`<b>${c.n}</b>${base?`Con ${ART[base.k]} <i>${base.n}</i>: `:''}${altri.join(', ')}.<br><span>${c.p}</span>${adatti.length>1?`<em>Premi di nuovo per un'altra idea (${(giri[chiave]-1)%adatti.length+1} di ${adatti.length})</em>`:''}`;
- $('#consiglio').classList.add('on');clearTimeout(consiglia.t);consiglia.t=setTimeout(()=>$('#consiglio').classList.remove('on'),7000);
+const CAMICIE=[
+ {id:'oxford-bianco',n:'Oxford bianco',t:'Cotone oxford',sc:.55,lucido:.12},
+ {id:'oxford-cielo',n:'Oxford cielo',t:'Cotone oxford',sc:.55,lucido:.12},
+ {id:'oxford-azzurro',n:'Oxford azzurro',t:'Cotone oxford',sc:.55,lucido:.12},
+ {id:'satin-blu',n:'Satin blu',t:'Cotone satin, lucido',sc:.7,lucido:.45},
+ {id:'nera',n:'Nera',t:'Popelin di cotone',sc:.6,lucido:.25},
+ {id:'popelin-bordeaux',n:'Popelin bordeaux',t:'Popelin di cotone',sc:.6,lucido:.15},
+ {id:'popelin-salvia',n:'Popelin verde salvia',t:'Popelin di cotone',sc:.6,lucido:.15},
+];
+const FILTRI=[['tutti','Tutti'],['lana','Lana'],['righe','Righe e quadri'],['velluto','Velluto'],['jacquard','Jacquard']];
+const PER=[['abito','Abito intero'],['giacca','Giacca'],['pantalone','Pantalone'],['gilet','Gilet']];
+const I={ // icone disegnate a mano, semplici
+ g1:'<path d="M14 6 8 9l-2 22h9l2-14 2 14h9L26 9l-6-3-3 5z"/><path d="M14 6l3 9M20 6l-3 9"/><circle cx="17" cy="23" r=".9"/>',
+ g2:'<path d="M14 6 8 9l-2 22h9l2-14 2 14h9L26 9l-6-3-3 5z"/><path d="M14 6l3 7M20 6l-3 7"/><circle cx="17" cy="20" r=".9"/><circle cx="17" cy="26" r=".9"/>',
+ gd:'<path d="M14 6 8 9l-2 22h20L26 9l-6-3-3 5z"/><path d="M14 6l3 7M20 6l-5 9 6 16"/><circle cx="12.5" cy="17" r=".8"/><circle cx="21.5" cy="17" r=".8"/><circle cx="13.5" cy="22" r=".8"/><circle cx="20.5" cy="22" r=".8"/><circle cx="13.5" cy="27" r=".8"/><circle cx="20.5" cy="27" r=".8"/>',
+ gc:'<path d="M14 6 8 9l-2 22h22L26 9l-6-3"/><path d="M14 6h6v3h-6zM17 9v22"/><circle cx="17" cy="13" r=".8"/><circle cx="17" cy="18" r=".8"/><circle cx="17" cy="23" r=".8"/><circle cx="17" cy="28" r=".8"/>',
+ no:'<path d="M9 12h16v18H9z" opacity=".35"/><path d="M8 32 26 10"/>',
+ gi:'<path d="M12 8l5 9 5-9 4 3v18l-9 2-9-2V11z"/><circle cx="17" cy="20" r=".8"/><circle cx="17" cy="24" r=".8"/><circle cx="17" cy="28" r=".8"/>',
+ rs:'<path d="M10 8l7 16 7-16"/><path d="M10 8l3 6 4-2M24 8l-3 6-4-2"/>',
+ rl:'<path d="M10 8l7 16 7-16"/><path d="M10 8l1 5 6-5M24 8l-1 5-6-5"/>',
+ tp:'<rect x="8" y="18" width="18" height="10" rx="1" opacity=".35"/><path d="M8 18h18v3H8z"/>',
+ tf:'<rect x="8" y="18" width="18" height="10" rx="1" opacity=".35"/><path d="M8 21h18M8 22.5h18"/>',
+ tt:'<path d="M9 16h16v12H9z"/><path d="M9 16l1 3h14l1-3" opacity=".5"/>',
+ p0:'<path d="M10 6h14l1 26h-6l-2-18-2 18H9z"/>',
+ p1:'<path d="M10 6h14l1 26h-6l-2-18-2 18H9z"/><path d="M13 6v5M21 6v5"/>',
+ p2:'<path d="M10 6h14l1 26h-6l-2-18-2 18H9z"/><path d="M12.5 6v5M14.5 6v4M21.5 6v5M19.5 6v4"/>',
+ r0:'<path d="M10 6h14l1 26h-6l-2-18-2 18H9z"/>',
+ r1:'<path d="M10 6h14l1 26h-6l-2-18-2 18H9z"/><path d="M9 29h7M19 29h6"/>',
+ cc:'<path d="M10 10l7 6 7-6-2-4h-10z"/><path d="M17 16v16M10 10l-2 3 6 4M24 10l2 3-6 4" opacity=".55"/>',
+ cf:'<path d="M9 9l8 7 8-7-3-3H12z"/><path d="M17 16v16M9 9l-3 2 8 5M25 9l3 2-8 5" opacity=".55"/>',
+ ck:'<path d="M11 8h12v4H11z"/><path d="M17 12v20M11 12l-3 3M23 12l3 3" opacity=".55"/>',
+};
+const STILE={
+ giacca:{t:'Giacca',o:[['1b','Classica 1 bottone','g1'],['2b','Classica 2 bottoni','g2'],['doppio','Doppiopetto 6 bottoni','gd'],['coreana','Collo alla coreana','gc']]},
+ gilet:{t:'Gilet',o:[['no','Abito 2 pezzi','no'],['si','Abito 3 pezzi, con gilet','gi']]},
+ revers:{t:'Revers',nota:'(lo cuciamo in atelier)',o:[['std','Classico','rs'],['lancia','A lancia','rl']],solo:g=>g!=='coreana'},
+ tasche:{t:'Tasche',nota:'(lo cuciamo in atelier)',o:[['pattina','Con pattina','tp'],['filetto','A filetto','tf'],['toppa','A toppa','tt']]},
+ pinces:{t:'Pantalone · pinces',nota:'(lo cuciamo in atelier)',o:[['0','Senza pinces','p0'],['1','Con pinces','p1'],['2','Doppie pinces','p2']]},
+ risvolto:{t:'Pantalone · fondo',nota:'',o:[['0','Senza risvolto','r0'],['1','Con risvolto','r1']]},
+};
+const COLLI=[['classico','Classico','cc'],['francese','Alla francese','cf'],['coreana','Alla coreana','ck']];
+const BOTTONI=[['corno','Corno marrone','#5b3a24','none'],['nero','Corno nero','#1d1b1a','brightness(.45) saturate(.4)'],['madreperla','Madreperla','#e9e4da','grayscale(1) brightness(2.3) contrast(.8)'],['oro','Metallo dorato','#b8913f','sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.6)']];
+const FODERE=[['bordeaux','Bordeaux','#6b1f2b'],['blu','Blu notte','#1e2b4a'],['oro','Oro antico','#a8843f'],['verde','Verde bosco','#23402f'],['grigio','Grigio perla','#b8b4ad'],['damasco','Damasco rosso','#9c1f2a']];
+const s={passo:'tessuto',filtro:'tutti',per:'abito',tes:{giacca:'gessato-blu',pantalone:'gessato-blu',gilet:'gessato-blu'},giacca:'2b',gilet:'no',revers:'std',tasche:'pattina',pinces:'1',risvolto:'0',camicia:'oxford-bianco',collo:'classico',bottoni:'corno',fodera:'bordeaux',iniziali:'',fenice:true};
+const tessuto=id=>TESSUTI.find(t=>t.id===id);
+/* ---------------- immagini ---------------- */
+const cache={};
+const img=src=>cache[src]||(cache[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}));
+async function disegna(cv,modello,tileSrc,sc,lucido,filtroBottoni,giro=0){
+ const [luce,rifl,btn,tile]=await Promise.all([img(`img/${modello}-luce.webp`),img(`img/${modello}-riflessi.webp`),img(`img/${modello}-bottoni.webp`),img(tileSrc)]);
+ if(!luce||!tile)return;
+ const W=luce.width,H=luce.height,R=Math.max(W,H);
+ const off=document.createElement('canvas');off.width=W;off.height=H;const x=off.getContext('2d');
+ // 1. tessuto ripetuto su tutto il capo
+ const p=x.createPattern(tile,'repeat');p.setTransform(new DOMMatrix().rotate(giro).scale(sc*R/1040)); // il pantalone è sdraiato: righe lungo la gamba
+ x.fillStyle=p;x.fillRect(0,0,W,H);
+ // 2. le ombre e le pieghe del modello
+ x.globalCompositeOperation='multiply';x.drawImage(luce,0,0);
+ // 3. i riflessi (più forti su velluto, damasco e satin)
+ x.globalCompositeOperation='screen';x.globalAlpha=lucido;x.drawImage(rifl,0,0);x.globalAlpha=1;
+ // 4. solo la forma del capo
+ x.globalCompositeOperation='destination-in';x.drawImage(luce,0,0);
+ // 5. i bottoni, del colore scelto
+ x.globalCompositeOperation='source-over';
+ if(btn){x.filter=filtroBottoni;x.drawImage(btn,0,0);x.filter='none'}
+ cv.width=W;cv.height=H;const c=cv.getContext('2d');c.clearRect(0,0,W,H);c.drawImage(off,0,0);
 }
-$('#consigli').onclick=consiglia;$('#consigli2').onclick=consiglia;
-$('#consiglio').onclick=()=>$('#consiglio').classList.remove('on');
-/* precarica tutte le foto, così il cambio è subito pronto */
-for(const id in MIS){const im=new Image();im.src=fotoCapo(id);im.decode&&im.decode().catch(()=>{})}
-$('#firma').onclick=()=>tutto(FIRMA,'Il look della casa');
-$('#togli').onclick=()=>tutto({camicia:addosso.camicia,pantalone:addosso.pantalone},'Tolti gilet e giacca');
-const testo=()=>{const c=ORDINE.filter(k=>addosso[k]);return c.length?'Ciao Mr. Phoenix, vorrei prenotare una prova per:\n'+c.map(k=>`• ${CAT[k].uno}: ${byId[addosso[k]].n} (${byId[addosso[k]].t})`).join('\n'):'Ciao Mr. Phoenix, vorrei prenotare un appuntamento in atelier per un capo su misura.'};
-const dlg=$('#dlg');$('#prenota').onclick=()=>{$('#dlgTxt').textContent=testo();dlg.showModal()};$('#chiudi').onclick=()=>dlg.close();
-$('#copia').onclick=async()=>{try{await navigator.clipboard.writeText(testo());$('#copia').textContent='Copiato ✓'}catch(e){$('#copia').textContent='Selezionalo e copialo'}setTimeout(()=>$('#copia').textContent='Copia il riepilogo',2000)};
-
-/* ---------- lavori e invito ---------- */
-const look=$('#look');let lx=null;
-look.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;lx={x:e.clientX,s:look.scrollLeft};look.classList.add('tira')});
-addEventListener('pointermove',e=>{if(lx)look.scrollLeft=lx.s-(e.clientX-lx.x)});
-addEventListener('pointerup',()=>{if(lx){lx=null;look.classList.remove('tira')}});
-$('#sigilli').addEventListener('click',e=>{const b=e.target.closest('.sig');if(!b)return;document.querySelectorAll('.sig').forEach(s=>s.classList.toggle('on',s===b));document.querySelectorAll('#busta img').forEach((im,i)=>im.classList.toggle('on',i==b.dataset.i))});
-
-/* ---------- avvio ---------- */
-adatta();
-for(const k of Object.keys(POS))veste(k,addosso[k]);
-renderTabs();renderArmadio(true);
-new ResizeObserver(()=>{adatta();misure();disegna()}).observe(stage);
-new ResizeObserver(()=>{misure();disegna()}).observe(arm);
+const conTessuto=(cv,modello,id,filtro,giro=0)=>{const t=tessuto(id);return disegna(cv,modello,`img/t-${t.id}.jpg`,t.sc,t.lucido,filtro,giro)};
+let giro=0;
+async function aggiornaCapi(){
+ const g=++giro,b=BOTTONI.find(x=>x[0]===s.bottoni)[3],c=CAMICIE.find(x=>x.id===s.camicia);
+ await Promise.all([
+  conTessuto($('#cvGiacca'),'giacca-'+s.giacca,s.tes.giacca,b),
+  conTessuto($('#cvPant'),'pantalone',s.tes.pantalone,'none',90),
+  s.gilet==='si'?conTessuto($('#cvGilet'),'gilet',s.tes.gilet,b):null,
+  disegna($('#cvCam'),'camicia',`img/c-${c.id}.jpg`,c.sc,c.lucido,'none'),
+ ]);
+ if(g!==giro)return;
+ $('#capoGilet').classList.toggle('via',s.gilet!=='si');
+ $('#lato').classList.toggle('solo',s.gilet!=='si');
+ evidenzia();riepilogo();
+}
+/* nel passo Tessuto si vede quale capo stai vestendo */
+function evidenzia(){
+ const su=s.passo==='tessuto'?s.per:s.passo==='camicia'?'camicia':'';
+ $('#capoPant').classList.toggle('scelto',su==='pantalone'||su==='abito');
+ $('#capoGilet').classList.toggle('scelto',su==='gilet'||su==='abito');
+ $('#capoCam').classList.toggle('scelto',su==='camicia');
+}
+/* ---------------- pannello ---------------- */
+const card=(k,v,ico,txt,on)=>`<button class="sc ${on?'on':''}" data-k="${k}" data-v="${v}"><svg viewBox="0 0 34 38">${I[ico]}</svg>${txt}</button>`;
+const tessera=(attr,id,src,n,t,on)=>`<button class="tes ${on?'on':''}" ${attr}="${id}"><div class="campione" style="background-image:url(${src})"></div><b>${n}</b><small>${t}</small></button>`;
+function pannello(){
+ let h='';
+ if(s.passo==='tessuto'){
+  const per=PER.filter(([k])=>k!=='gilet'||s.gilet==='si');
+  const att=s.tes[s.per==='abito'?'giacca':s.per];
+  h+=`<h3>Tessuto per</h3><div class="filtri">${per.map(([k,n])=>`<button data-per="${k}" class="${s.per===k?'on':''}">${n}</button>`).join('')}</div>`;
+  h+=`<p class="nota" style="margin:-6px 0 4px">${s.per==='abito'?'Lo stesso tessuto per tutti i capi.':`Solo ${s.per==='giacca'?'la giacca':s.per==='pantalone'?'il pantalone':'il gilet'}: gli altri capi restano come sono.`}</p>`;
+  h+=`<h3>Scegli il tessuto <small>${TESSUTI.length} tessuti</small></h3><div class="filtri">${FILTRI.map(([k,n])=>`<button data-f="${k}" class="${s.filtro===k?'on':''}">${n}</button>`).join('')}</div><div class="tessuti">`;
+  h+=TESSUTI.filter(t=>s.filtro==='tutti'||t.f===s.filtro).map(t=>tessera('data-t',t.id,`img/t-${t.id}.jpg`,t.n,t.t,t.id===att)).join('')+'</div>';
+ }else if(s.passo==='stile'){
+  for(const [k,v] of Object.entries(STILE)){
+   if(v.solo&&!v.solo(s.giacca))continue;
+   h+=`<h3>${v.t}${v.nota?` <small>${v.nota}</small>`:''}</h3><div class="scelte ${v.o.length===2||v.o.length===4?'due':''}">${v.o.map(([val,txt,ico])=>card(k,val,ico,txt,s[k]===val)).join('')}</div>`;
+  }
+ }else if(s.passo==='camicia'){
+  h+=`<h3>Tessuto della camicia <small>${CAMICIE.length} tessuti</small></h3><div class="tessuti">`;
+  h+=CAMICIE.map(c=>tessera('data-c',c.id,`img/c-${c.id}.jpg`,c.n,c.t,c.id===s.camicia)).join('')+'</div>';
+  h+=`<h3>Collo <small>(lo cuciamo in atelier)</small></h3><div class="scelte">${COLLI.map(([v,txt,ico])=>card('collo',v,ico,txt,s.collo===v)).join('')}</div>`;
+ }else{
+  h+=`<h3>Bottoni</h3><div class="pallini">${BOTTONI.map(([k,n,c])=>`<button class="pal ${s.bottoni===k?'on':''}" data-b="${k}" title="${n}" style="background:${c}"></button>`).join('')}</div><p class="nota">${BOTTONI.find(b=>b[0]===s.bottoni)[1]}</p>`;
+  h+=`<h3>Fodera interna <small>(la scegli dal vivo)</small></h3><div class="pallini">${FODERE.map(([k,n,c])=>`<button class="pal ${s.fodera===k?'on':''}" data-fo="${k}" title="${n}" style="background:${c}"></button>`).join('')}</div><p class="nota">${FODERE.find(f=>f[0]===s.fodera)[1]}</p>`;
+  h+=`<h3>La firma</h3><div class="riga"><span>Fenice ricamata sul polsino</span><button class="interr ${s.fenice?'on':''}" id="fen" aria-pressed="${s.fenice}"></button></div>`;
+  h+=`<div class="riga"><span>Iniziali nella fodera</span><input type="text" id="ini" maxlength="3" placeholder="LB" value="${s.iniziali}"></div>`;
+ }
+ $('#opzioni').innerHTML=h;$('#opzioni').scrollTop=0;evidenzia();
+}
+$('#opzioni').addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.per){s.per=t.dataset.per;pannello();return}
+ if(t.dataset.f){s.filtro=t.dataset.f;pannello();return}
+ if(t.dataset.t){
+  if(s.per==='abito')s.tes={giacca:t.dataset.t,pantalone:t.dataset.t,gilet:t.dataset.t};else s.tes[s.per]=t.dataset.t;
+  pannello();aggiornaCapi();return}
+ if(t.dataset.c){s.camicia=t.dataset.c;pannello();aggiornaCapi();return}
+ if(t.dataset.k){
+  s[t.dataset.k]=t.dataset.v;
+  if(t.dataset.k==='giacca'&&t.dataset.v==='coreana')s.revers='std';
+  if(t.dataset.k==='gilet'&&t.dataset.v==='si'&&s.per!=='gilet')s.tes.gilet=s.tes.giacca; // il gilet nasce col tessuto della giacca
+  if(t.dataset.k==='gilet'&&t.dataset.v==='no'&&s.per==='gilet')s.per='abito';
+  pannello();aggiornaCapi();return}
+ if(t.dataset.b){s.bottoni=t.dataset.b;pannello();aggiornaCapi();return}
+ if(t.dataset.fo){s.fodera=t.dataset.fo;pannello();riepilogo();return}
+ if(t.id==='fen'){s.fenice=!s.fenice;pannello();riepilogo();return}
+});
+$('#opzioni').addEventListener('input',e=>{if(e.target.id==='ini'){s.iniziali=e.target.value.toUpperCase().replace(/[^A-Z.]/g,'');riepilogo()}});
+$('#passi').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vai(b.dataset.p)});
+const ORDINE=['tessuto','stile','camicia','dettagli'];
+function vai(p){s.passo=p;document.querySelectorAll('#passi button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#avanti').textContent=p==='dettagli'?'Prenota la prova':'Avanti';pannello()}
+/* ---------------- riepilogo ---------------- */
+const nome=(k,v)=>STILE[k].o.find(o=>o[0]===v)[1];
+const unico=()=>s.tes.giacca===s.tes.pantalone&&(s.gilet!=='si'||s.tes.gilet===s.tes.giacca);
+const tn=id=>{const t=tessuto(id);return `${t.n} (${t.t})`};
+function righe(){
+ const c=CAMICIE.find(x=>x.id===s.camicia);
+ const r=unico()?[`Tessuto: ${tn(s.tes.giacca)} per tutto l'abito`]:[`Tessuto giacca: ${tn(s.tes.giacca)}`,`Tessuto pantalone: ${tn(s.tes.pantalone)}`].concat(s.gilet==='si'?[`Tessuto gilet: ${tn(s.tes.gilet)}`]:[]);
+ r.push(`Giacca: ${nome('giacca',s.giacca)}`+(s.giacca!=='coreana'?`, revers ${nome('revers',s.revers).toLowerCase()}`:''),`Tasche: ${nome('tasche',s.tasche).toLowerCase()}`,s.gilet==='si'?'Con gilet (3 pezzi)':'Senza gilet (2 pezzi)',`Pantalone: ${nome('pinces',s.pinces).toLowerCase()}, ${nome('risvolto',s.risvolto).toLowerCase()}`,`Camicia: ${c.n.toLowerCase()} (${c.t.toLowerCase()}), collo ${COLLI.find(x=>x[0]===s.collo)[1].toLowerCase()}`,`Bottoni: ${BOTTONI.find(b=>b[0]===s.bottoni)[1].toLowerCase()}`,`Fodera: ${FODERE.find(f=>f[0]===s.fodera)[1].toLowerCase()}`);
+ if(s.fenice)r.push('Fenice ricamata sul polsino');
+ if(s.iniziali)r.push(`Iniziali nella fodera: ${s.iniziali}`);
+ return r;
+}
+function riepilogo(){
+ $('#rie').textContent=righe().slice(0,5).join(' · ');
+ const pezzi=s.gilet==='si'?'tre pezzi':'due pezzi';
+ $('#titolo').textContent=unico()?`Abito ${pezzi} · ${tessuto(s.tes.giacca).n}`:`Abito ${pezzi} spezzato · giacca ${tessuto(s.tes.giacca).n.toLowerCase()}, pantalone ${tessuto(s.tes.pantalone).n.toLowerCase()}`;
+ $('#feniceNota').innerHTML=s.fenice?'<b>✦</b> La fenice ricamata in rosso sul polsino: la firma di Mr. Phoenix su ogni capo.':'';
+}
+$('#avanti').onclick=()=>{
+ const i=ORDINE.indexOf(s.passo);
+ if(i<ORDINE.length-1)return vai(ORDINE[i+1]);
+ $('#dlgTxt').textContent='Ciao Mr. Phoenix, vorrei prenotare una prova in atelier per questo abito su misura:\n• '+righe().join('\n• ');
+ $('#dlg').showModal();
+};
+$('#chiudi').onclick=()=>$('#dlg').close();
+$('#copia').onclick=async()=>{try{await navigator.clipboard.writeText($('#dlgTxt').textContent);$('#copia').textContent='Copiato ✓'}catch(e){$('#copia').textContent='Selezionalo e copialo'}setTimeout(()=>$('#copia').textContent='Copia il riepilogo',2000)};
+/* precarica tessuti e modelli, così il cambio è immediato */
+TESSUTI.forEach(t=>img(`img/t-${t.id}.jpg`));CAMICIE.forEach(c=>img(`img/c-${c.id}.jpg`));
+['giacca-1b','giacca-2b','giacca-doppio','giacca-coreana','gilet','pantalone','camicia'].forEach(m=>['luce','riflessi','bottoni'].forEach(k=>img(`img/${m}-${k}.webp`)));
+pannello();aggiornaCapi();
 })();
 </script>
-<script src="fx.js" defer></script>
 </body>
 </html>
