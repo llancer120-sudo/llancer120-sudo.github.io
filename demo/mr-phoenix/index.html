@@ -312,10 +312,13 @@ const conTessuto=(cv,modello,id,filtro)=>{const t=tessuto(id);return disegna(cv,
 /* La firma: dove va sulla giacca (punti misurati sulle mappe: iniziali al centro della fodera sotto il collo,
    fenice sul polsino della manica). [x, y] in pixel del modello. */
 const FIRMA={'giacca-1b':{ini:[520,150],fen:[92,1222]},'giacca-2b':{ini:[521,133],fen:[95,1216]},
- 'giacca-doppio':{ini:[526,126],fen:[96,1250]},'giacca-coreana':{ini:[528,60],fen:[89,1250]}};
+ 'giacca-doppio':{ini:[526,126],fen:[96,1250]},'giacca-coreana':{ini:[528,60],fen:[89,1250]},
+ 'giacca-1b-lancia':{ini:[520,147],fen:[79,1229]},'giacca-2b-lancia':{ini:[524,133],fen:[83,1221]}};
+/* revers a lancia: per 1 e 2 bottoni c'è un modello suo (il doppiopetto ce l'ha già) */
+const modelloGiacca=()=>'giacca-'+s.giacca+(s.revers==='lancia'&&(s.giacca==='1b'||s.giacca==='2b')?'-lancia':'');
 const FENICE=new Path2D('M20 18C14 10 8 10 3 6c3 7 8 11 15 15zM20 18c6-8 12-8 17-12-3 7-8 11-15 15zM18.4 13h3.2l.6 11h-4.4zM18 24c-4 6-2 10-6 14 6-3 7-8 8-12 1 4 2 9 8 12-4-4-2-8-6-14z');
 function firma(cv,modello){
- const f=FIRMA[modello.replace('-lancia','')];if(!f)return;const c=cv.getContext('2d');
+ const f=FIRMA[modello];if(!f)return;const c=cv.getContext('2d');
  if(s.fenice){c.save();c.translate(f.fen[0]-28,f.fen[1]-28);c.scale(1.4,1.4);
   c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=1.5;c.shadowOffsetY=1;c.fillStyle='#a1342c';c.fill(FENICE);
   c.beginPath();c.arc(20,11,2.4,0,7);c.fill();c.shadowColor='transparent';
@@ -325,7 +328,7 @@ function firma(cv,modello){
 }
 /* nel passo Dettagli due etichette indicano dove vanno fenice e iniziali */
 function segni(){
- const f=FIRMA['giacca-'+s.giacca],cv=$('#cvGiacca');let el=$('#segni');
+ const f=FIRMA[disegnata],cv=$('#cvGiacca');let el=$('#segni');
  if(!el){el=document.createElement('div');el.id='segni';$('#capoGiacca').appendChild(el)}
  if(s.passo!=='dettagli'||!f||!cv.width){el.innerHTML='';return}
  const p=(x,y)=>`left:${x/cv.width*100}%;top:${y/cv.height*100}%`;
@@ -333,21 +336,22 @@ function segni(){
   `<span class="segno" style="${p(...f.ini)}"><i></i><b>Iniziali nella fodera${s.iniziali?': '+s.iniziali:''}</b></span>`;
 }
 const baseGiacca=document.createElement('canvas');
+let disegnata=''; // il modello di giacca che c'è adesso sulla tela
 function ritocca(){ // ridisegna solo fenice e iniziali, senza rifare il tessuto
  const cg=$('#cvGiacca');if(!baseGiacca.width)return;const c=cg.getContext('2d');
- c.clearRect(0,0,cg.width,cg.height);c.drawImage(baseGiacca,0,0);firma(cg,'giacca-'+s.giacca);segni();
+ c.clearRect(0,0,cg.width,cg.height);c.drawImage(baseGiacca,0,0);firma(cg,disegnata);segni();
 }
 let giro=0;
 async function aggiornaCapi(){
- const g=++giro,b=BOTTONI.find(x=>x[0]===s.bottoni)[3],c=CAMICIE.find(x=>x.id===s.camicia);
+ const g=++giro,b=BOTTONI.find(x=>x[0]===s.bottoni)[3],c=CAMICIE.find(x=>x.id===s.camicia),mg=modelloGiacca();
  await Promise.all([
-  conTessuto($('#cvGiacca'),'giacca-'+s.giacca,s.tes.giacca,b),
+  conTessuto($('#cvGiacca'),mg,s.tes.giacca,b),
   conTessuto($('#cvPant'),'pantalone',s.tes.pantalone,'none'),
   s.gilet==='si'?conTessuto($('#cvGilet'),'gilet',s.tes.gilet,b):null,
   disegna($('#cvCam'),s.collo==='classico'?'camicia':'camicia-'+s.collo,`img/c-${c.id}.jpg`,c.sc,c.lucido,'none'),
  ]);
  if(g!==giro)return;
- const cg=$('#cvGiacca');baseGiacca.width=cg.width;baseGiacca.height=cg.height;baseGiacca.getContext('2d').drawImage(cg,0,0);
+ disegnata=mg;const cg=$('#cvGiacca');baseGiacca.width=cg.width;baseGiacca.height=cg.height;baseGiacca.getContext('2d').drawImage(cg,0,0);
  ritocca();
  $('#capoGilet').classList.toggle('via',s.gilet!=='si');
  $('#lato').classList.toggle('solo',s.gilet!=='si');
@@ -462,7 +466,7 @@ $('#chiudi').onclick=$('#indietro').onclick=()=>$('#dlg').close();
 $('#copia').onclick=async()=>{try{await navigator.clipboard.writeText($('#dlgTxt').textContent);$('#copia').textContent='Copiato ✓'}catch(e){$('#copia').textContent='Selezionalo e copialo'}setTimeout(()=>$('#copia').textContent='Copia il riepilogo',2000)};
 /* precarica tessuti e modelli, così il cambio è immediato */
 TESSUTI.forEach(t=>img(`img/t-${t.id}.jpg`));CAMICIE.forEach(c=>img(`img/c-${c.id}.jpg`));
-['giacca-1b','giacca-2b','giacca-doppio','giacca-coreana','gilet','pantalone','camicia','camicia-francese','camicia-coreana'].forEach(m=>{['luce','riflessi','bottoni'].forEach(k=>img(`img/${m}-${k}.webp`));img(`img/${m}-mappa.png`)});
+['giacca-1b','giacca-2b','giacca-1b-lancia','giacca-2b-lancia','giacca-doppio','giacca-coreana','gilet','pantalone','camicia','camicia-francese','camicia-coreana'].forEach(m=>{['luce','riflessi','bottoni'].forEach(k=>img(`img/${m}-${k}.webp`));img(`img/${m}-mappa.png`)});
 pannello();aggiornaCapi();
 })();
 </script>
