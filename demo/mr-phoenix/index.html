@@ -239,8 +239,8 @@ const STILE={
  giacca:{t:'Giacca',o:[['1b','Classica 1 bottone','g1'],['2b','Classica 2 bottoni','g2'],['doppio','Doppiopetto 6 bottoni','gd'],['coreana','Collo alla coreana','gc']]},
  gilet:{t:'Gilet',o:[['no','Abito 2 pezzi','no'],['si','Abito 3 pezzi, con gilet','gi']]},
  revers:{t:'Revers',nota:'(lo cuciamo in atelier)',o:[['std','Classico','rs'],['lancia','A lancia','rl']],solo:g=>g==='1b'||g==='2b'}, // il doppiopetto ha sempre il revers a lancia
- tasche:{t:'Tasche',nota:'(lo cuciamo in atelier)',o:[['pattina','Con pattina','tp'],['filetto','A filetto','tf'],['toppa','A toppa','tt']]},
- pinces:{t:'Pantalone · pinces',nota:'(lo cuciamo in atelier)',o:[['0','Senza pinces','p0'],['1','Con pinces','p1'],['2','Doppie pinces','p2']]},
+ tasche:{t:'Tasche',nota:'',o:[['pattina','Con pattina','tp'],['filetto','A filetto','tf'],['toppa','A toppa','tt']]},
+ pinces:{t:'Pantalone · pinces',nota:'',o:[['0','Senza pinces','p0'],['1','Con pinces','p1'],['2','Doppie pinces','p2']]},
  risvolto:{t:'Pantalone · fondo',nota:'',o:[['0','Senza risvolto','r0'],['1','Con risvolto','r1']]},
 };
 const COLLI=[['classico','Classico','cc'],['francese','Alla francese','cf'],['coreana','Alla coreana','ck']];
@@ -271,9 +271,10 @@ function pezzo(p){
 const uvCache={};
 function mappaUV(modello){
  return uvCache[modello]||(uvCache[modello]=(async()=>{
-  const [reg,mp,luce,rifl]=await Promise.all([REGIONI,img(`img/${modello}-mappa.png`),img(`img/${modello}-luce.webp`),img(`img/${modello}-riflessi.webp`)]);
-  const f=reg[modello].map(pezzo),W=luce.width,H=luce.height,d=pixel(mp).data,l=pixel(luce).data,h=rifl?pixel(rifl).data:null;
-  const U=new Float32Array(W*H),V=new Float32Array(W*H),S=new Float32Array(W*H),Q=new Float32Array(W*H),A=new Uint8Array(W*H),F=new Uint8Array(W*H),fod=reg[modello].map(p=>p.fodera?1:0);
+  const b=BASE(modello),gi=/-(filetto|toppa)$/.test(modello)?modello:b; // le giacche con tasche nuove hanno mappa e riflessi propri, il pantalone solo la luce
+  const [reg,mp,luce,rifl]=await Promise.all([REGIONI,img(`img/${gi}-mappa.png`),img(`img/${modello}-luce.webp`),img(`img/${gi}-riflessi.webp`)]);
+  const f=reg[b].map(pezzo),W=luce.width,H=luce.height,d=pixel(mp).data,l=pixel(luce).data,h=rifl?pixel(rifl).data:null;
+  const U=new Float32Array(W*H),V=new Float32Array(W*H),S=new Float32Array(W*H),Q=new Float32Array(W*H),A=new Uint8Array(W*H),F=new Uint8Array(W*H),fod=reg[b].map(p=>p.fodera?1:0);
   for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const k=i*4,a=l[k+3];A[i]=a;if(!a)continue;
    F[i]=fod[d[k]]||0;const pg=F[i]?0:PIEGHE/8,uv=(f[d[k]]||f[0])(x+(d[k+1]-128)*pg,y+(d[k+2]-128)*pg);U[i]=uv[0];V[i]=uv[1];
    S[i]=Math.min(255,l[k]*255/a)/127.5;Q[i]=h?Math.min(255,h[k]*255/Math.max(1,h[k+3]))/255:0}
@@ -289,7 +290,7 @@ const CONTRASTO=2.6,PIEGHE=.6; // quanto si vedono ombre e pieghe
 const linColore=hex=>[1,3,5].map(i=>A_LIN[parseInt(hex.slice(i,i+2),16)]);
 async function disegna(cv,modello,tileSrc,sc,lucido,filtroBottoni,fodera='#6b1f2b'){
  const m=await mappaUV(modello);const R=Math.max(m.W,m.H),k=1040/(sc*R);
- const [t,btn]=await Promise.all([tileScalata(tileSrc,k),img(`img/${modello}-bottoni.webp`)]);
+ const [t,btn]=await Promise.all([tileScalata(tileSrc,k),img(`img/${BASE(modello)}-bottoni.webp`)]);
  if(!t)return;
  const {W,H,U,V,S,Q,A,F}=m,{w,h,L}=t,out=new ImageData(W,H),o=out.data,lu=Math.max(lucido,.06),fc=linColore(fodera);
  for(let i=0;i<W*H;i++){const a=A[i];if(!a)continue;
@@ -315,10 +316,13 @@ const FIRMA={'giacca-1b':{ini:[520,150],fen:[92,1222]},'giacca-2b':{ini:[521,133
  'giacca-doppio':{ini:[526,126],fen:[96,1250]},'giacca-coreana':{ini:[528,60],fen:[89,1250]},
  'giacca-1b-lancia':{ini:[520,147],fen:[79,1229]},'giacca-2b-lancia':{ini:[524,133],fen:[83,1221]}};
 /* revers a lancia: per 1 e 2 bottoni c'è un modello suo (il doppiopetto ce l'ha già) */
-const modelloGiacca=()=>'giacca-'+s.giacca+(s.revers==='lancia'&&(s.giacca==='1b'||s.giacca==='2b')?'-lancia':'');
+const modelloGiacca=()=>'giacca-'+s.giacca+(s.revers==='lancia'&&(s.giacca==='1b'||s.giacca==='2b')?'-lancia':'')+(s.tasche!=='pattina'?'-'+s.tasche:'');
+/* tasche, pinces e risvolto (22/12/2026): varianti fatte da script\tasche_pinces.py sulle immagini dei modelli di base */
+const modelloPant=()=>'pantalone'+(s.pinces!=='0'?'-p'+s.pinces:'')+(s.risvolto==='1'?'-r1':'');
+const BASE=m=>m.replace(/-(filetto|toppa|p1|p2|r1)/g,'');
 const FENICE=new Path2D('M20 18C14 10 8 10 3 6c3 7 8 11 15 15zM20 18c6-8 12-8 17-12-3 7-8 11-15 15zM18.4 13h3.2l.6 11h-4.4zM18 24c-4 6-2 10-6 14 6-3 7-8 8-12 1 4 2 9 8 12-4-4-2-8-6-14z');
 function firma(cv,modello){
- const f=FIRMA[modello];if(!f)return;const c=cv.getContext('2d');
+ const f=FIRMA[BASE(modello)];if(!f)return;const c=cv.getContext('2d');
  if(s.fenice){c.save();c.translate(f.fen[0]-28,f.fen[1]-28);c.scale(1.4,1.4);
   c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=1.5;c.shadowOffsetY=1;c.fillStyle='#a1342c';c.fill(FENICE);
   c.beginPath();c.arc(20,11,2.4,0,7);c.fill();c.shadowColor='transparent';
@@ -328,7 +332,7 @@ function firma(cv,modello){
 }
 /* nel passo Dettagli due etichette indicano dove vanno fenice e iniziali */
 function segni(){
- const f=FIRMA[disegnata],cv=$('#cvGiacca');let el=$('#segni');
+ const f=FIRMA[BASE(disegnata)],cv=$('#cvGiacca');let el=$('#segni');
  if(!el){el=document.createElement('div');el.id='segni';$('#capoGiacca').appendChild(el)}
  if(s.passo!=='dettagli'||!f||!cv.width){el.innerHTML='';return}
  const p=(x,y)=>`left:${x/cv.width*100}%;top:${y/cv.height*100}%`;
@@ -346,7 +350,7 @@ async function aggiornaCapi(){
  const g=++giro,b=BOTTONI.find(x=>x[0]===s.bottoni)[3],c=CAMICIE.find(x=>x.id===s.camicia),mg=modelloGiacca();
  await Promise.all([
   conTessuto($('#cvGiacca'),mg,s.tes.giacca,b),
-  conTessuto($('#cvPant'),'pantalone',s.tes.pantalone,'none'),
+  conTessuto($('#cvPant'),modelloPant(),s.tes.pantalone,'none'),
   s.gilet==='si'?conTessuto($('#cvGilet'),'gilet',s.tes.gilet,b):null,
   disegna($('#cvCam'),s.collo==='classico'?'camicia':'camicia-'+s.collo,`img/c-${c.id}.jpg`,c.sc,c.lucido,'none'),
  ]);
