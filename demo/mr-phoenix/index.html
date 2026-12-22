@@ -379,9 +379,9 @@ function pannello(){
   h+=`<h3>Tessuto per</h3><div class="filtri">${per.map(([k,n])=>`<button data-per="${k}" class="${s.per===k?'on':''}">${n}</button>`).join('')}</div>`;
   h+=`<p class="nota" style="margin:-6px 0 4px">${s.per==='abito'?`Lo stesso tessuto per giacca, pantalone${s.gilet==='si'?' e gilet':''}.`:`Solo ${s.per==='giacca'?'la giacca':s.per==='pantalone'?'il pantalone':s.per==='camicia'?'la camicia':'il gilet'}: gli altri capi restano come sono.`}</p>`;
   if(s.per==='camicia'){ // la camicia si sceglie qui, insieme agli altri capi (22/12/2026)
+   h+=`<h3>Collo</h3><div class="scelte">${COLLI.map(([v,txt,ico])=>card('collo',v,ico,txt,s.collo===v)).join('')}</div>`;
    h+=`<h3>Tessuto della camicia <small>${CAMICIE.length} tessuti</small></h3><div class="tessuti">`;
    h+=CAMICIE.map(c=>tessera('data-c',c.id,`img/c-${c.id}.jpg`,c.n,c.t,c.id===s.camicia)).join('')+'</div>';
-   h+=`<h3>Collo</h3><div class="scelte">${COLLI.map(([v,txt,ico])=>card('collo',v,ico,txt,s.collo===v)).join('')}</div>`;
    $('#opzioni').innerHTML=h;$('#opzioni').scrollTop=0;evidenzia();return;
   }
   h+=`<h3>Scegli il tessuto <small>${TESSUTI.length} tessuti</small></h3><div class="filtri">${FILTRI.map(([k,n])=>`<button data-f="${k}" class="${s.filtro===k?'on':''}">${n}</button>`).join('')}</div><div class="tessuti">`;
