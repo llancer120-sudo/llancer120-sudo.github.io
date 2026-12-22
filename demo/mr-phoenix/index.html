@@ -161,7 +161,6 @@ dialog.carrello[open]{display:flex;flex-direction:column}
     <nav class="passi" id="passi">
       <button data-p="tessuto" class="on"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16M4 13h16M8 5v14M12 5v14M16 5v14" opacity=".45"/></svg>Tessuto</button>
       <button data-p="stile"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5 20 17M8 15.5 20 7"/></svg>Stile</button>
-      <button data-p="camicia"><svg viewBox="0 0 24 24"><path d="M9 3h6l5 3-2 5-2-1v11H8V10l-2 1-2-5z"/><path d="M9 3l3 4 3-4M12 7v14" opacity=".6"/></svg>Camicia</button>
       <button data-p="dettagli"><svg viewBox="0 0 24 24"><path d="M4 20c4-1 6-3 8-6l6-9 2 1-5 10c-2 3-5 4-9 4z"/></svg>Dettagli</button>
     </nav>
     <p class="fenice-nota" id="feniceNota"></p>
@@ -213,7 +212,7 @@ const CAMICIE=[
  {id:'popelin-salvia',n:'Popelin verde salvia',t:'Popelin di cotone',sc:.6,lucido:.15},
 ];
 const FILTRI=[['tutti','Tutti'],['lana','Lana'],['righe','Righe e quadri'],['velluto','Velluto'],['jacquard','Jacquard']];
-const PER=[['abito','Abito intero'],['giacca','Giacca'],['pantalone','Pantalone'],['gilet','Gilet']];
+const PER=[['abito','Abito intero'],['giacca','Giacca'],['pantalone','Pantalone'],['gilet','Gilet'],['camicia','Camicia']];
 const I={ // icone disegnate a mano, semplici
  g1:'<path d="M14 6 8 9l-2 22h9l2-14 2 14h9L26 9l-6-3-3 5z"/><path d="M14 6l3 9M20 6l-3 9"/><circle cx="17" cy="23" r=".9"/>',
  g2:'<path d="M14 6 8 9l-2 22h9l2-14 2 14h9L26 9l-6-3-3 5z"/><path d="M14 6l3 7M20 6l-3 7"/><circle cx="17" cy="20" r=".9"/><circle cx="17" cy="26" r=".9"/>',
@@ -363,7 +362,8 @@ async function aggiornaCapi(){
 }
 /* nel passo Tessuto si vede quale capo stai vestendo */
 function evidenzia(){
- const su=s.passo==='tessuto'?s.per:s.passo==='camicia'?'camicia':'';
+ const su=s.passo==='tessuto'?s.per:'';
+ $('#capoGiacca').classList.toggle('scelto',su==='giacca'||su==='abito');
  $('#capoPant').classList.toggle('scelto',su==='pantalone'||su==='abito');
  $('#capoGilet').classList.toggle('scelto',su==='gilet'||su==='abito');
  $('#capoCam').classList.toggle('scelto',su==='camicia');
@@ -377,7 +377,13 @@ function pannello(){
   const per=PER.filter(([k])=>k!=='gilet'||s.gilet==='si');
   const att=s.tes[s.per==='abito'?'giacca':s.per];
   h+=`<h3>Tessuto per</h3><div class="filtri">${per.map(([k,n])=>`<button data-per="${k}" class="${s.per===k?'on':''}">${n}</button>`).join('')}</div>`;
-  h+=`<p class="nota" style="margin:-6px 0 4px">${s.per==='abito'?'Lo stesso tessuto per tutti i capi.':`Solo ${s.per==='giacca'?'la giacca':s.per==='pantalone'?'il pantalone':'il gilet'}: gli altri capi restano come sono.`}</p>`;
+  h+=`<p class="nota" style="margin:-6px 0 4px">${s.per==='abito'?`Lo stesso tessuto per giacca, pantalone${s.gilet==='si'?' e gilet':''}.`:`Solo ${s.per==='giacca'?'la giacca':s.per==='pantalone'?'il pantalone':s.per==='camicia'?'la camicia':'il gilet'}: gli altri capi restano come sono.`}</p>`;
+  if(s.per==='camicia'){ // la camicia si sceglie qui, insieme agli altri capi (22/12/2026)
+   h+=`<h3>Tessuto della camicia <small>${CAMICIE.length} tessuti</small></h3><div class="tessuti">`;
+   h+=CAMICIE.map(c=>tessera('data-c',c.id,`img/c-${c.id}.jpg`,c.n,c.t,c.id===s.camicia)).join('')+'</div>';
+   h+=`<h3>Collo</h3><div class="scelte">${COLLI.map(([v,txt,ico])=>card('collo',v,ico,txt,s.collo===v)).join('')}</div>`;
+   $('#opzioni').innerHTML=h;$('#opzioni').scrollTop=0;evidenzia();return;
+  }
   h+=`<h3>Scegli il tessuto <small>${TESSUTI.length} tessuti</small></h3><div class="filtri">${FILTRI.map(([k,n])=>`<button data-f="${k}" class="${s.filtro===k?'on':''}">${n}</button>`).join('')}</div><div class="tessuti">`;
   h+=TESSUTI.filter(t=>s.filtro==='tutti'||t.f===s.filtro).map(t=>tessera('data-t',t.id,`img/t-${t.id}.jpg`,t.n,t.t,t.id===att)).join('')+'</div>';
  }else if(s.passo==='stile'){
@@ -418,8 +424,13 @@ $('#opzioni').addEventListener('click',e=>{
 });
 $('#opzioni').addEventListener('input',e=>{if(e.target.id==='ini'){s.iniziali=e.target.value.toUpperCase().replace(/[^A-Z.]/g,'');riepilogo();ritocca()}});
 $('#passi').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vai(b.dataset.p)});
-const ORDINE=['tessuto','stile','camicia','dettagli'];
-function vai(p){s.passo=p;document.querySelectorAll('#passi button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#avanti').textContent=p==='dettagli'?'Vedi il riepilogo':'Avanti';pannello();segni()}
+/* tocchi un capo e a sinistra compaiono subito i suoi tessuti (la camicia anche i colli) */
+[['#capoGiacca','giacca','della giacca'],['#capoPant','pantalone','del pantalone'],['#capoGilet','gilet','del gilet'],['#capoCam','camicia','della camicia']].forEach(([q,k,d])=>{
+ const el=$(q);el.style.cursor='pointer';el.title='Cambia il tessuto '+d;
+ el.addEventListener('click',()=>{if(k==='camicia'||s.per!=='abito')s.per=k;vai('tessuto')});
+});
+const ORDINE=['tessuto','stile','dettagli'];
+function vai(p){if(p==='camicia'){s.per='camicia';p='tessuto'}s.passo=p;document.querySelectorAll('#passi button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#avanti').textContent=p==='dettagli'?'Vedi il riepilogo':'Avanti';pannello();segni()}
 /* ---------------- riepilogo ---------------- */
 const nome=(k,v)=>STILE[k].o.find(o=>o[0]===v)[1];
 const unico=()=>s.tes.giacca===s.tes.pantalone&&(s.gilet!=='si'||s.tes.gilet===s.tes.giacca);
