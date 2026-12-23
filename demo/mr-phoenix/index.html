@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crea il tuo abito · Mr. Phoenix</title>
 <meta name="description" content="Configura il tuo abito su misura Mr. Phoenix: scegli tessuto, stile e dettagli, poi prenota la prova in atelier a Gussago.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mr. Phoenix · Crea il tuo abito su misura">
+<meta property="og:description" content="Scegli tessuto, stile e dettagli del tuo abito sartoriale, poi prenota la prova in atelier a Gussago.">
+<meta property="og:image" content="https://llancer120-sudo.github.io/demo/mr-phoenix/img/anteprima.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="alternate icon" href="img/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -155,6 +162,11 @@ dialog.carrello[open]{display:flex;flex-direction:column}
 @keyframes apSu{to{transform:scale(1.06) translateY(-6px)}}
 #apertura.salta,#apertura.salta .ap{animation-delay:0s;animation-duration:.25s}
 @media (prefers-reduced-motion:reduce){#apertura{display:none}}
+/* lente sul tessuto */
+#lente{position:fixed;left:0;top:0;width:190px;height:190px;border-radius:50%;pointer-events:none;z-index:40;opacity:0;transition:opacity .18s;background:var(--carta);box-shadow:0 0 0 1px var(--linea),0 0 0 6px #fff,0 0 0 7px var(--linea),0 20px 44px rgba(60,45,30,.28);will-change:transform}
+#lente.on{opacity:1}
+.lente-nota{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a49d92;margin-top:4px;transition:opacity .4s}
+.palco header{flex-direction:column}
 </style>
 </head>
 <body>
@@ -169,7 +181,7 @@ dialog.carrello[open]{display:flex;flex-direction:column}
   </aside>
 
   <main class="palco">
-    <header><h1 id="titolo">Il tuo abito su misura</h1></header>
+    <header><h1 id="titolo">Il tuo abito su misura</h1><p class="lente-nota" id="lenteNota">Passa il mouse su un capo per vedere il tessuto da vicino</p></header>
     <div class="vista" id="vista">
       <div class="abito">
         <div class="capo" id="capoGiacca"><canvas id="cvGiacca"></canvas></div>
@@ -505,6 +517,33 @@ $('#copia').onclick=async()=>{try{await navigator.clipboard.writeText($('#dlgTxt
 TESSUTI.forEach(t=>img(`img/t-${t.id}.jpg`));CAMICIE.forEach(c=>img(`img/c-${c.id}.jpg`));
 ['giacca-1b','giacca-2b','giacca-1b-lancia','giacca-2b-lancia','giacca-doppio','giacca-coreana','gilet','pantalone','camicia','camicia-francese','camicia-coreana'].forEach(m=>{['luce','riflessi','bottoni'].forEach(k=>img(`img/${m}-${k}.webp`));img(`img/${m}-mappa.png`)});
 pannello();aggiornaCapi();
+})();
+</script>
+<script>
+/* lente: mostra il tessuto ingrandito sotto il mouse */
+(function(){
+  var L=document.createElement('canvas'),g=L.getContext('2d'),Z=2.6,LATO=190,raf=0,ev=null,usata=false;
+  L.id='lente';L.width=L.height=LATO*2;document.body.appendChild(L);
+  function via(){L.classList.remove('on')}
+  function disegna(){
+    raf=0;var e=ev;if(!e||document.getElementById('apertura')||document.getElementById('dlg').open){via();return}
+    var c=document.elementsFromPoint(e.clientX,e.clientY).find(function(x){return x.tagName==='CANVAS'&&x.closest('#vista')});
+    if(!c){via();return}
+    var r=c.getBoundingClientRect(),k=c.width/r.width;if(!r.width||k<1.6){via();return}
+    var px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k,a=0;
+    try{a=c.getContext('2d').getImageData(px|0,py|0,1,1).data[3]}catch(_){}
+    if(a<60){via();return}
+    var src=LATO/Z*k;
+    g.fillStyle='#f6f3ee';g.fillRect(0,0,L.width,L.height);
+    g.drawImage(c,px-src/2,py-src/2,src,src,0,0,L.width,L.height);
+    L.style.transform='translate('+(e.clientX-LATO/2)+'px,'+(e.clientY-LATO/2)+'px)';
+    L.classList.add('on');
+    if(!usata){usata=true;var n=document.getElementById('lenteNota');if(n)setTimeout(function(){n.style.opacity=0},1500)}
+  }
+  var v=document.getElementById('vista');
+  v.addEventListener('mousemove',function(e){ev=e;if(!raf)raf=requestAnimationFrame(disegna)});
+  v.addEventListener('mouseleave',function(){ev=null;via()});
+  window.addEventListener('scroll',via,true);
 })();
 </script>
 </body>
