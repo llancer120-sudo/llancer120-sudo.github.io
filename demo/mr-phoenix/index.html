@@ -162,6 +162,7 @@ dialog.carrello[open]{display:flex;flex-direction:column}
 @keyframes apSu{to{transform:scale(1.06) translateY(-6px)}}
 #apertura.salta,#apertura.salta .ap{animation-delay:0s;animation-duration:.25s}
 #apertura .ap{scale:var(--k,1)}
+#apertura:not(.f) b{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#apertura .a1,#apertura .a2{stroke-dashoffset:0;animation:none}#apertura .fx{clip-path:none;animation:none}#apertura b,#apertura span{opacity:1;transform:none;animation:none}#apertura .ap{animation:none}}
 /* lente sul tessuto */
 #lente{position:fixed;left:0;top:0;width:190px;height:190px;border-radius:50%;pointer-events:none;z-index:40;opacity:0;transition:opacity .18s;background:var(--carta);box-shadow:0 0 0 1px var(--linea),0 0 0 6px #fff,0 0 0 7px var(--linea),0 20px 44px rgba(60,45,30,.28);will-change:transform}
@@ -179,6 +180,7 @@ function via(){if(a.parentNode)a.remove()}
 /* sul telefono la pagina (fatta per PC) e' piu' larga dello schermo: l'apertura si mette sulla parte visibile */
 var vv=window.visualViewport;function adatta(){if(!vv||!a.parentNode)return;var s=a.style;s.right='auto';s.bottom='auto';s.left=vv.offsetLeft+'px';s.top=vv.offsetTop+'px';s.width=vv.width+'px';s.height=vv.height+'px';a.style.setProperty('--k',Math.min(1/vv.scale,vv.width/300).toFixed(3))}
 adatta();if(vv){vv.addEventListener('resize',adatta);vv.addEventListener('scroll',adatta)}[50,200,500,900,1400].forEach(function(t){setTimeout(adatta,t)});
+if(document.fonts&&document.fonts.load){document.fonts.load('44px "Pinyon Script"').then(function(){a.classList.add('f')},function(){})}else{a.classList.add('f')}
 a.addEventListener('click',function(){a.classList.add('salta');setTimeout(via,300)});
 a.addEventListener('animationend',function(e){if(e.animationName==='apVia')via()});setTimeout(via,2600)})();</script>
 <div class="app">
