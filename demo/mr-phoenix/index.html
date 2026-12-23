@@ -219,8 +219,10 @@ dialog.carrello[open]{display:flex;flex-direction:column}
 .tema .sole{display:none}html.scuro .tema .sole{display:block}html.scuro .tema .luna{display:none}
 html.scuro{color-scheme:dark;--carta:#151412;--palco:#1b1916;--inchiostro:#ece6dc;--grigio:#9b9489;--linea:#35312b}
 html.scuro .pannello,html.scuro .barra,html.scuro .car-piede,html.scuro dialog{background:#1d1b18;color:var(--inchiostro)}
-html.scuro .palco{background:radial-gradient(ellipse 60% 70% at 50% 45%,#27241f,var(--palco))}
-html.scuro .car-foto{background:radial-gradient(ellipse 70% 70% at 50% 45%,#27241f,var(--palco))}
+html.scuro .palco{background:radial-gradient(ellipse 62% 72% at 50% 46%,#8a837a,#5f5a53 70%,#55504a)}
+html.scuro .palco header h1{color:#f6f1e9}html.scuro .capo .et,html.scuro .passi button,html.scuro .fenice-nota,html.scuro .dichiara,html.scuro .lente-nota{color:#e0d9ce}
+html.scuro .passi button.on{color:#fff;border-color:#fff}html.scuro .capo.scelto .et{color:#fff}
+html.scuro .car-foto{background:radial-gradient(ellipse 70% 70% at 50% 45%,#8a837a,#5f5a53)}
 html.scuro .filtri button.on,html.scuro .avanti,html.scuro dialog .az .pieno,html.scuro .linguetta{color:#151412}
 html.scuro .avanti:hover{background:#fff}
 html.scuro .sc.on{background:#27241f}
@@ -228,8 +230,8 @@ html.scuro dialog pre{color:#d9d2c6}
 html.scuro .segno b{background:#1d1b18;color:var(--inchiostro)}
 html.scuro #lente{box-shadow:0 0 0 1px var(--linea),0 0 0 6px #1d1b18,0 0 0 7px var(--linea),0 20px 44px rgba(0,0,0,.55)}
 html.scuro .marca img,html.scuro #apertura .fermo img,html.scuro .palco header h1::before{filter:invert(.92)}
-html.scuro .capo canvas{filter:drop-shadow(0 18px 26px rgba(0,0,0,.5))}
-html.scuro #capoPant canvas{filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))}
+html.scuro .capo canvas{filter:drop-shadow(0 18px 24px rgba(20,15,10,.38))}
+html.scuro #capoPant canvas{filter:drop-shadow(0 10px 14px rgba(20,15,10,.34))}
 html.scuro .car-foto img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
 html.scuro .lente-nota,html.scuro .dichiara{color:#7f786e}
 @media (max-width:820px){.tema{margin-left:auto}}
@@ -249,13 +251,13 @@ var v=a.querySelector('video');
 function via(){if(a.parentNode)a.remove()}
 function esci(){libera();if(fatto)return;fatto=true;try{v.pause()}catch(e){}a.classList.add('esce');setTimeout(via,480)}
 function prova(){if(finito&&pronto)setTimeout(esci,60)}
-function fine(){if(finito)return;finito=true;libera();prova()}
+function fine(){if(finito)return;finito=true;libera();prova();setTimeout(function(){pronto=true;prova()},1000)}
 function fermo(){if(fatto||a.classList.contains('va')||a.classList.contains('ferma'))return;a.classList.add('ferma');libera();setTimeout(fine,1300)}
 a.addEventListener('click',esci);
 if(matchMedia('(prefers-reduced-motion:reduce)').matches||!v.canPlayType||!v.canPlayType('video/mp4')){fermo()}
 else{
   v.src='img/apertura-'+(document.documentElement.classList.contains('scuro')?'scuro-':'')+(innerHeight>innerWidth?'tel':'pc')+'.mp4';
-  v.addEventListener('playing',function(){if(fatto)return;if(a.classList.contains('ferma')){v.pause();return}clearTimeout(t1);a.classList.add('va');setTimeout(parti,250)});
+  v.addEventListener('playing',function(){if(fatto)return;if(a.classList.contains('ferma')){v.pause();return}clearTimeout(t1);a.classList.add('va');setTimeout(libera,300)});
   v.addEventListener('ended',fine);
   v.addEventListener('error',fermo);
   try{var p=v.play();if(p&&p.catch)p.catch(fermo)}catch(e){fermo()}
