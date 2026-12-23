@@ -571,10 +571,10 @@ $('#avanti').onclick=()=>{
 $('#vedi').onclick=apriResoconto;
 $('#chiudi').onclick=$('#indietro').onclick=()=>$('#dlg').close();
 $('#copia').onclick=async()=>{try{await navigator.clipboard.writeText($('#dlgTxt').textContent);$('#copia').textContent='Copiato ✓'}catch(e){$('#copia').textContent='Selezionalo e copialo'}setTimeout(()=>$('#copia').textContent='Copia il riepilogo',2000)};
-/* precarica tessuti e modelli, così il cambio è immediato */
-TESSUTI.forEach(t=>img(`img/t-${t.id}.jpg`));CAMICIE.forEach(c=>img(`img/c-${c.id}.jpg`));
-['giacca-1b','giacca-2b','giacca-1b-lancia','giacca-2b-lancia','giacca-doppio','giacca-coreana','gilet','pantalone','camicia','camicia-francese','camicia-coreana'].forEach(m=>{['luce','riflessi','bottoni'].forEach(k=>img(`img/${m}-${k}.webp`));img(`img/${m}-mappa.png`)});
-pannello();(window.dopoApertura||(f=>f()))(aggiornaCapi);
+/* precarica tessuti e modelli, così il cambio è immediato. Tutto parte dopo il video d'apertura, che così arriva subito e non scatta */
+function precarica(){TESSUTI.forEach(t=>img(`img/t-${t.id}.jpg`));CAMICIE.forEach(c=>img(`img/c-${c.id}.jpg`));
+['giacca-1b','giacca-2b','giacca-1b-lancia','giacca-2b-lancia','giacca-doppio','giacca-coreana','gilet','pantalone','camicia','camicia-francese','camicia-coreana'].forEach(m=>{['luce','riflessi','bottoni'].forEach(k=>img(`img/${m}-${k}.webp`));img(`img/${m}-mappa.png`)})}
+(window.dopoApertura||(f=>f()))(()=>{pannello();aggiornaCapi().then(precarica,precarica)});
 })();
 </script>
 <script>
