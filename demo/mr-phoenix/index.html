@@ -214,21 +214,24 @@ dialog.carrello[open]{display:flex;flex-direction:column}
 </head>
 <body>
 <div id="apertura" title="Tocca per entrare"><video muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video><div class="fermo" aria-hidden="true"><img src="img/logo.svg" alt=""><b>Mr. Phoenix</b><span>Sartoria su misura · Gussago</span></div></div>
-<script>(function(){var a=document.getElementById('apertura');if(!a)return;var v=a.querySelector('video'),fatto=false,t1;
+<script>(function(){var a=document.getElementById('apertura'),coda=[],libero=false;
+function libera(){if(libero)return;libero=true;setTimeout(function(){coda.forEach(function(f){f()});coda=[]},150)}
+window.dopoApertura=function(f){libero?f():coda.push(f)};
+if(!a){libera();return}var v=a.querySelector('video'),fatto=false,t1;
 function via(){if(a.parentNode)a.remove()}
-function esci(){if(fatto)return;fatto=true;try{v.pause()}catch(e){}a.classList.add('esce');setTimeout(via,480)}
-function fermo(){if(fatto||a.classList.contains('va')||a.classList.contains('ferma'))return;a.classList.add('ferma');setTimeout(esci,1300)}
+function esci(){libera();if(fatto)return;fatto=true;try{v.pause()}catch(e){}a.classList.add('esce');setTimeout(via,480)}
+function fermo(){if(fatto||a.classList.contains('va')||a.classList.contains('ferma'))return;a.classList.add('ferma');libera();setTimeout(esci,1300)}
 a.addEventListener('click',esci);
 if(matchMedia('(prefers-reduced-motion:reduce)').matches||!v.canPlayType||!v.canPlayType('video/mp4')){fermo()}
 else{
   v.src='img/apertura-'+(innerHeight>innerWidth?'tel':'pc')+'.mp4';
-  v.addEventListener('playing',function(){if(fatto)return;if(a.classList.contains('ferma')){v.pause();return}clearTimeout(t1);a.classList.add('va')});
+  v.addEventListener('playing',function(){if(fatto)return;if(a.classList.contains('ferma')){v.pause();return}clearTimeout(t1);a.classList.add('va');libera()});
   v.addEventListener('ended',function(){setTimeout(esci,120)});
   v.addEventListener('error',fermo);
   try{var p=v.play();if(p&&p.catch)p.catch(fermo)}catch(e){fermo()}
   requestAnimationFrame(function(){t1=setTimeout(fermo,1500)});
 }
-setTimeout(esci,5000)})();</script>
+setTimeout(libera,2500);setTimeout(esci,5000)})();</script>
 <div class="app">
   <aside class="pannello">
     <div class="marca"><img src="img/logo.svg" alt=""><b>Mr. Phoenix</b><span>Su misura</span></div>
@@ -571,7 +574,7 @@ $('#copia').onclick=async()=>{try{await navigator.clipboard.writeText($('#dlgTxt
 /* precarica tessuti e modelli, così il cambio è immediato */
 TESSUTI.forEach(t=>img(`img/t-${t.id}.jpg`));CAMICIE.forEach(c=>img(`img/c-${c.id}.jpg`));
 ['giacca-1b','giacca-2b','giacca-1b-lancia','giacca-2b-lancia','giacca-doppio','giacca-coreana','gilet','pantalone','camicia','camicia-francese','camicia-coreana'].forEach(m=>{['luce','riflessi','bottoni'].forEach(k=>img(`img/${m}-${k}.webp`));img(`img/${m}-mappa.png`)});
-pannello();aggiornaCapi();
+pannello();(window.dopoApertura||(f=>f()))(aggiornaCapi);
 })();
 </script>
 <script>
